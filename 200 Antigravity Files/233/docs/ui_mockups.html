@@ -1,0 +1,1459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>233 — Visual Schedule App UI Mockups (3 Custom Annual Doc Groups + Interactive Drag)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --background: #0f172a; --content: #1e293b; --card: #111827; --border: #334155; --card-border: #1f2937;
+      --foreground: #f8fafc; --muted-foreground: #94a3b8; --primary: #3b82f6; --primary-foreground: #ffffff;
+      --success: #22c55e; --warning: #f59e0b; --error: #ef4444;
+      --chart-1: #3b82f6; --chart-2: #14b8a6; --chart-3: #8b5cf6; --chart-4: #f97316; --chart-5: #eab308; --chart-6: #ec4899;
+    }
+    .notice-stripe {
+      background-image: repeating-linear-gradient(
+        -45deg,
+        transparent,
+        transparent 4px,
+        rgba(255, 255, 255, 0.28) 4px,
+        rgba(255, 255, 255, 0.28) 8px
+      );
+    }
+    .diamond {
+      transform: rotate(45deg);
+    }
+    .drag-handle {
+      touch-action: none;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-7xl mx-auto p-3 sm:p-5 space-y-4">
+
+    <!-- Header & View Switcher -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 text-xs font-mono font-semibold rounded bg-[var(--primary)] text-[var(--primary-foreground)]">233</span>
+            <h1 class="text-base sm:text-lg font-semibold tracking-tight">Visual Schedule & Recurring Event Manager — Interactive Mockup</h1>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)] mt-1">
+            3 customizable <strong>Annual Doc Plot Groups</strong> (rename inline, toggle display ON/OFF, pick <strong>2026–2030</strong> years per group) + draggable <strong>Notice Windows</strong> & <strong>Milestones (◆)</strong>.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <div class="flex items-center gap-1.5 text-xs text-[var(--muted-foreground)] px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)]">
+            <span class="inline-block w-2 h-2 rounded-full bg-[var(--error)]"></span>
+            <span>Today: <strong class="text-[var(--foreground)] font-mono">2026-12-23</strong></span>
+          </div>
+          <button id="open-add-modal" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer shadow-sm">
+            + Add Item
+          </button>
+        </div>
+      </div>
+
+      <!-- 5 View Tabs -->
+      <div class="flex flex-wrap gap-2 pt-2 border-t border-[var(--card-border)]" id="view-tabs">
+        <button data-view="gantt" class="view-btn px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer">
+          📊 Gantt Chart
+        </button>
+        <button data-view="roadmap" class="view-btn px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer">
+          🧭 Milestone Timeline / Roadmap
+        </button>
+        <button data-view="calendar" class="view-btn px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer">
+          📅 Calendar View
+        </button>
+        <button data-view="radar" class="view-btn px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer">
+          🎯 Upcoming Radar
+        </button>
+        <button data-view="split" class="view-btn px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer">
+          🧩 Split View (Gantt + Inspector)
+        </button>
+      </div>
+    </header>
+
+    <!-- Controls Toolbar -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <!-- Time Range Zoom -->
+        <div id="timeline-controls" class="flex flex-wrap items-center gap-3">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-xs font-medium text-[var(--muted-foreground)] mr-1">Range:</span>
+            <div id="range-buttons" class="inline-flex flex-wrap rounded-lg border border-[var(--border)] overflow-hidden">
+              <button data-range="6m" class="range-btn px-2.5 py-1 text-xs font-medium cursor-pointer border-r border-[var(--border)]">6M</button>
+              <button data-range="12m" class="range-btn px-2.5 py-1 text-xs font-medium cursor-pointer border-r border-[var(--border)]">12M</button>
+              <button data-range="2y" class="range-btn px-2.5 py-1 text-xs font-medium cursor-pointer border-r border-[var(--border)]">2Y</button>
+              <button data-range="5y" class="range-btn px-2.5 py-1 text-xs font-medium cursor-pointer border-r border-[var(--border)]">5Y</button>
+              <button data-range="10y" class="range-btn px-2.5 py-1 text-xs font-medium cursor-pointer border-r border-[var(--border)]">10Y</button>
+              <button data-range="all" class="range-btn px-2.5 py-1 text-xs font-medium cursor-pointer">All</button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-xs font-medium text-[var(--muted-foreground)]">Start From:</span>
+            <div id="anchor-buttons" class="inline-flex rounded-lg border border-[var(--border)] overflow-hidden">
+              <button data-anchor="rolling" class="anchor-btn px-2.5 py-1 text-xs font-medium cursor-pointer border-r border-[var(--border)]">Current Time</button>
+              <button data-anchor="calendar" class="anchor-btn px-2.5 py-1 text-xs font-medium cursor-pointer">Jan–Dec</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Calendar Month Controls -->
+        <div id="calendar-controls" class="hidden flex-wrap items-center gap-2">
+          <button id="cal-prev" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-medium cursor-pointer hover:border-[var(--primary)]">◀ Prev</button>
+          <span id="cal-month-label" class="text-xs font-semibold font-mono min-w-[110px] text-center"></span>
+          <button id="cal-next" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-medium cursor-pointer hover:border-[var(--primary)]">Next ▶</button>
+          <button id="cal-today" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-medium cursor-pointer hover:border-[var(--primary)]">Dec 2026 (Today)</button>
+          <button id="cal-jump-mar" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-medium cursor-pointer hover:border-[var(--primary)]">Jump: Mar 2027</button>
+        </div>
+
+        <label class="inline-flex items-center gap-1.5 text-xs text-[var(--muted-foreground)] cursor-pointer select-none">
+          <input type="checkbox" id="toggle-holidays" checked class="accent-[var(--primary)]" />
+          <span>Holiday & Birthday Cards</span>
+        </label>
+      </div>
+
+      <!-- 3 Customizable Annual Doc Plot Groups (Display Toggle + Editable Name + 2026–2030 Checkboxes) -->
+      <div class="pt-2 border-t border-[var(--card-border)] space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-semibold">📋 Annual Doc Plot Groups (5Y: 2026–2030)</span>
+            <span class="text-xs text-[var(--muted-foreground)] hidden sm:inline">Click any group name to rename · Toggle checkbox to show/hide group</span>
+          </div>
+          <div class="flex items-center gap-1.5 text-xs">
+            <span class="text-[var(--muted-foreground)]">Style:</span>
+            <div class="inline-flex rounded-lg border border-[var(--border)] overflow-hidden">
+              <button data-submode="gantt" class="submode-btn px-2.5 py-1 text-xs font-medium cursor-pointer border-r border-[var(--border)]">Gantt Lane</button>
+              <button data-submode="rail" class="submode-btn px-2.5 py-1 text-xs font-medium cursor-pointer">Holiday-Style Pin Rail</button>
+            </div>
+          </div>
+        </div>
+        <div id="annual-groups-panel" class="space-y-1.5"></div>
+      </div>
+
+      <!-- Category Filter Pills -->
+      <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-[var(--card-border)]" id="category-filters"></div>
+    </section>
+
+    <!-- View Description Banner -->
+    <div id="view-banner" class="text-xs px-3 py-2 rounded-lg border border-[var(--card-border)] bg-[var(--content)] text-[var(--muted-foreground)] flex flex-wrap items-center justify-between gap-2"></div>
+
+    <!-- Main Dynamic Viewport -->
+    <main id="main-view" class="min-w-0"></main>
+
+    <!-- Detail Inspector -->
+    <div id="detail-panel" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3"></div>
+  </div>
+
+  <!-- FLOATING DRAG TOOLTIP -->
+  <div id="drag-hud" class="hidden fixed z-50 pointer-events-none px-2.5 py-1 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-mono font-semibold shadow-lg whitespace-nowrap"></div>
+
+  <!-- DATA ENTRY MODAL -->
+  <div id="entry-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5" style="background: rgba(0, 0, 0, 0.55);">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl">
+      <div class="sticky top-0 z-10 bg-[var(--card)] border-b border-[var(--card-border)] px-4 py-3 flex items-center justify-between gap-2">
+        <div>
+          <h2 id="modal-title" class="text-sm font-semibold">Add New Schedule Item</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Use a quick template or fill in dates, notice window, milestones, and Paperless-ngx link.</p>
+        </div>
+        <button id="close-modal" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs cursor-pointer hover:border-[var(--primary)]">✕ Close</button>
+      </div>
+
+      <form id="entry-form" class="p-4 space-y-4">
+        <input type="hidden" id="f-id" value="" />
+
+        <div class="space-y-1.5">
+          <div class="text-xs font-medium text-[var(--muted-foreground)]">Quick Templates (1-click fill):</div>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" data-preset="submission" class="preset-btn px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs cursor-pointer hover:border-[var(--primary)]">📋 Annual Doc Submission (5Y)</button>
+            <button type="button" data-preset="contract" class="preset-btn px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs cursor-pointer hover:border-[var(--primary)]">🏢 Rental Contract (2Y + 60d)</button>
+            <button type="button" data-preset="license" class="preset-btn px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs cursor-pointer hover:border-[var(--primary)]">🪪 Driver's License (5Y)</button>
+            <button type="button" data-preset="tax" class="preset-btn px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs cursor-pointer hover:border-[var(--primary)]">📑 Tax Return (Annual)</button>
+            <button type="button" data-preset="project" class="preset-btn px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs cursor-pointer hover:border-[var(--primary)]">🎯 Project Timeline</button>
+            <button type="button" data-preset="card" class="preset-btn px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs cursor-pointer hover:border-[var(--primary)]">🎂 Birthday / Holiday Card</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 p-1 rounded-lg bg-[var(--content)] border border-[var(--card-border)]">
+          <button type="button" id="kind-schedule" class="py-1.5 rounded-md text-xs font-semibold cursor-pointer">📅 Schedule / Contract / Submission</button>
+          <button type="button" id="kind-card" class="py-1.5 rounded-md text-xs font-medium cursor-pointer">🎂 Holiday / Birthday Card</button>
+        </div>
+
+        <div class="space-y-1">
+          <label class="block text-xs font-medium">Title <span class="text-[var(--error)]">*</span></label>
+          <input id="f-title" type="text" required placeholder="e.g., Soil Survey Form (土壌調査票), Office Lease Renewal..."
+                 class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]" />
+        </div>
+
+        <div id="card-fields" class="hidden space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="space-y-1">
+              <label class="block text-xs font-medium">Icon</label>
+              <select id="f-card-icon" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs">
+                <option value="🎂">🎂 Birthday</option>
+                <option value="🎉">🎉 Celebration</option>
+                <option value="🎍">🎍 New Year / Holiday</option>
+                <option value="🎏">🎏 Golden Week / Seasonal</option>
+                <option value="🏮">🏮 Obon / Festival</option>
+                <option value="📋">📋 Doc Deadline Pin</option>
+              </select>
+            </div>
+            <div class="space-y-1">
+              <label class="block text-xs font-medium">Start Date</label>
+              <input id="f-card-start" type="date" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs font-mono" />
+            </div>
+            <div class="space-y-1">
+              <label class="block text-xs font-medium">End Date (optional)</label>
+              <input id="f-card-end" type="date" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs font-mono" />
+            </div>
+          </div>
+          <div class="space-y-1">
+            <label class="block text-xs font-medium">Note</label>
+            <input id="f-card-note" type="text" placeholder="e.g., Banks closed, order gift 3 days before..."
+                   class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs" />
+          </div>
+        </div>
+
+        <div id="schedule-fields" class="space-y-4">
+          <div class="space-y-1.5">
+            <label class="block text-xs font-medium">Category</label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" id="f-category-grid"></div>
+          </div>
+
+          <!-- Submission Group selector (shown when category === 'submission') -->
+          <div id="f-subgroup-wrap" class="space-y-1">
+            <label class="block text-xs font-medium">Annual Doc Plot Group</label>
+            <select id="f-subgroup" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs"></select>
+          </div>
+
+          <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--card-border)] space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-semibold">📆 Dates & Notice Window</span>
+              <div class="inline-flex rounded-lg border border-[var(--border)] overflow-hidden text-xs">
+                <button type="button" id="date-mode-span" class="px-2.5 py-1 font-medium cursor-pointer border-r border-[var(--border)]">Duration (Start → End)</button>
+                <button type="button" id="date-mode-point" class="px-2.5 py-1 font-medium cursor-pointer">Single Deadline</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div id="start-date-wrap" class="space-y-1">
+                <label class="block text-xs text-[var(--muted-foreground)]">Start Date (Prep / Contract Start)</label>
+                <input id="f-start" type="date" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs font-mono" />
+              </div>
+              <div class="space-y-1">
+                <label class="block text-xs text-[var(--muted-foreground)]">End / Hard Deadline Date <span class="text-[var(--error)]">*</span></label>
+                <input id="f-end" type="date" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs font-mono" />
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <label class="text-xs text-[var(--muted-foreground)]">Notice / Action Window (days before deadline)</label>
+                <span id="notice-preview" class="text-xs font-mono px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)]"></span>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" data-notice="0" class="notice-chip px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-xs cursor-pointer">None</button>
+                <button type="button" data-notice="14" class="notice-chip px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-xs cursor-pointer">14d</button>
+                <button type="button" data-notice="30" class="notice-chip px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-xs cursor-pointer">30d</button>
+                <button type="button" data-notice="60" class="notice-chip px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-xs cursor-pointer">60d</button>
+                <button type="button" data-notice="90" class="notice-chip px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-xs cursor-pointer">90d</button>
+                <input id="f-notice" type="number" min="0" max="365" value="30" class="w-20 px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-xs font-mono" />
+                <span class="text-xs text-[var(--muted-foreground)]">days</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              <div class="space-y-1">
+                <label class="block text-xs text-[var(--muted-foreground)]">Recurrence Rule</label>
+                <select id="f-recurrence" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs">
+                  <option value="Annual (5Y Plan-Ahead)">Annual (Auto-plot 2026–2030)</option>
+                  <option value="One-Time (Temporary)">One-Time (No repeat)</option>
+                  <option value="Monthly">Monthly</option>
+                  <option value="Annual">Annual (Every 1 Year)</option>
+                  <option value="Every 2 Years (Auto-roll)">Every 2 Years</option>
+                  <option value="Every 3 Years">Every 3 Years</option>
+                  <option value="Every 5 Years (Birthday Window)">Every 5 Years (Birthday-anchored)</option>
+                  <option value="Project Milestone">Project Milestone</option>
+                </select>
+              </div>
+              <div class="space-y-1">
+                <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+                  <span>Progress</span>
+                  <span id="f-progress-val" class="font-mono font-semibold text-[var(--foreground)]">0%</span>
+                </div>
+                <input id="f-progress" type="range" min="0" max="100" step="5" value="0" class="w-full accent-[var(--primary)] mt-2" />
+              </div>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--card-border)] space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold">◆ Milestones (draggable on Gantt & Roadmap)</span>
+              <button type="button" id="add-milestone-row" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-xs cursor-pointer hover:border-[var(--primary)]">+ Add Milestone</button>
+            </div>
+            <div id="milestones-list" class="space-y-1.5"></div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--card-border)] space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold">☑ Prep & Renewal Checklist</span>
+              <button type="button" id="add-check-row" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-xs cursor-pointer hover:border-[var(--primary)]">+ Add Step</button>
+            </div>
+            <div id="checklist-list" class="space-y-1.5"></div>
+          </div>
+
+          <div class="space-y-1">
+            <label class="block text-xs font-medium">Notes</label>
+            <textarea id="f-notes" rows="2" placeholder="Submission office, required forms, fees, or reminders..."
+                      class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs"></textarea>
+          </div>
+
+          <div class="p-3 rounded-xl border border-[var(--border)] bg-[var(--content)] space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold">📄 Paperless-ngx Sync Fields (Phase 2 Ready)</span>
+              <span class="text-xs font-mono text-[var(--muted-foreground)]">Auto-mapped</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div class="space-y-1">
+                <label class="block text-xs text-[var(--muted-foreground)]">Document Type</label>
+                <select id="f-doc-type" class="w-full px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs">
+                  <option value="Annual Submission Doc">Annual Submission Doc</option>
+                  <option value="Rental Contract">Rental Contract</option>
+                  <option value="Driver License">Driver License</option>
+                  <option value="Tax Return">Tax Return</option>
+                  <option value="Government Subsidy">Government Subsidy</option>
+                  <option value="Insurance Policy">Insurance Policy</option>
+                  <option value="Project Spec">Project Spec</option>
+                </select>
+              </div>
+              <div class="space-y-1">
+                <label class="block text-xs text-[var(--muted-foreground)]">Paperless Doc ID (optional)</label>
+                <input id="f-doc-id" type="number" placeholder="e.g., 142" class="w-full px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs font-mono" />
+              </div>
+            </div>
+            <div id="plx-preview" class="text-xs font-mono p-2 rounded-lg bg-[var(--card)] border border-[var(--card-border)] text-[var(--muted-foreground)]"></div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-[var(--card-border)]">
+          <button type="button" id="cancel-modal" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-medium cursor-pointer">Cancel</button>
+          <button type="submit" class="px-4 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer hover:opacity-90">Save to Schedule</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const TODAY = new Date('2026-12-23T00:00:00');
+    const PLAN_YEARS = [2026, 2027, 2028, 2029, 2030];
+
+    const CATEGORIES = {
+      submission: { id: 'submission', label: 'Plan-Ahead Doc Submissions', colorVar: 'var(--chart-6)', tag: 'cat:submission' },
+      project: { id: 'project', label: 'Project Goal Timeline', colorVar: 'var(--chart-1)', tag: 'cat:project' },
+      contract: { id: 'contract', label: 'Recurring Contract', colorVar: 'var(--chart-2)', tag: 'cat:contract' },
+      official: { id: 'official', label: 'Official Documents', colorVar: 'var(--chart-3)', tag: 'cat:official' },
+      temporary: { id: 'temporary', label: 'Temporary Events & Deadlines', colorVar: 'var(--chart-4)', tag: 'cat:event' }
+    };
+
+    // 3 Customizable Annual Doc Plot Groups (Rename inline, Toggle Display ON/OFF, Per-Year 2026–2030 Checkboxes)
+    const ANNUAL_GROUPS = [
+      {
+        id: 'grp-1',
+        name: '再生協議会',
+        tagSlug: 'grp:saisei',
+        colorVar: 'var(--chart-6)',
+        visible: true,
+        activeYears: new Set([2026, 2027, 2028, 2029, 2030])
+      },
+      {
+        id: 'grp-2',
+        name: 'City Hall / JA Docs',
+        tagSlug: 'grp:municipal',
+        colorVar: 'var(--chart-5)',
+        visible: true,
+        activeYears: new Set([2026, 2027, 2028])
+      },
+      {
+        id: 'grp-3',
+        name: 'Tax & Labor Filings',
+        tagSlug: 'grp:tax-labor',
+        colorVar: 'var(--chart-3)',
+        visible: false,
+        activeYears: new Set([2026, 2027, 2028, 2029, 2030])
+      }
+    ];
+
+    const ANNUAL_SERIES = [
+      // Group 1: 再生協議会
+      {
+        groupId: 'grp-1', seriesKey: 'g1-farm-plan', shortTitle: 'Farm Plan (営農計画書)',
+        startMD: '02-01', endMD: '03-31', noticeDays: 21,
+        milestonesMD: [{ md: '03-10', label: 'Draft Review' }, { md: '03-31', label: 'Submit' }],
+        checklist: [{ text: 'Confirm plot crop rotation from Project 234', done: false }, { text: 'Fill 営農計画書 form & stamp', done: false }, { text: 'Submit & archive PDF in Paperless-ngx', done: false }],
+        notes: 'Annual farming plan submission. Prepare early before March tax/rent rush.'
+      },
+      {
+        groupId: 'grp-1', seriesKey: 'g1-planting', shortTitle: 'Planting Report (作付報告書)',
+        startMD: '05-15', endMD: '06-30', noticeDays: 21,
+        milestonesMD: [{ md: '06-15', label: 'Field Check' }, { md: '06-30', label: 'Submit' }],
+        checklist: [{ text: 'Verify actual planted acreage per plot', done: false }, { text: 'Submit 作付報告書', done: false }],
+        notes: 'Annual planting confirmation document.'
+      },
+      {
+        groupId: 'grp-1', seriesKey: 'g1-subsidy', shortTitle: 'Grant Application (交付申請書)',
+        startMD: '07-15', endMD: '08-31', noticeDays: 14,
+        milestonesMD: [{ md: '08-31', label: 'App Cutoff' }],
+        checklist: [{ text: 'Gather receipts & bank account confirmation', done: false }, { text: 'Submit 交付申請書 before Aug 31', done: false }],
+        notes: 'Annual grant application window.'
+      },
+      {
+        groupId: 'grp-1', seriesKey: 'g1-yearend', shortTitle: 'Year-End Report (実績報告書)',
+        startMD: '11-15', endMD: '12-25', noticeDays: 14,
+        milestonesMD: [{ md: '12-25', label: 'Final Report' }],
+        checklist: [{ text: 'Export harvest & work log summary from Project 234', done: false }, { text: 'Submit before year-end closure', done: false }],
+        notes: 'Final annual report due before office closes for 年末年始.'
+      },
+      // Group 2: City Hall / JA Docs (Editable Group 2)
+      {
+        groupId: 'grp-2', seriesKey: 'g2-property', shortTitle: 'Fixed Asset / Land Use Confirmation',
+        startMD: '04-15', endMD: '05-31', noticeDays: 14,
+        milestonesMD: [{ md: '05-31', label: 'Confirm' }],
+        checklist: [{ text: 'Verify municipal tax & land ledger notice', done: false }, { text: 'Archive receipt in Paperless-ngx', done: false }],
+        notes: 'Annual municipal land/property document check.'
+      },
+      {
+        groupId: 'grp-2', seriesKey: 'g2-committee', shortTitle: 'Agricultural Committee Report (農地利用報告)',
+        startMD: '09-15', endMD: '10-31', noticeDays: 14,
+        milestonesMD: [{ md: '10-31', label: 'Submit' }],
+        checklist: [{ text: 'Review leased & owned parcel status', done: false }, { text: 'Submit annual report', done: false }],
+        notes: 'Annual land utilization status report.'
+      },
+      // Group 3: Tax & Labor Filings (Editable Group 3 — toggled OFF initially so you can test turning it ON!)
+      {
+        groupId: 'grp-3', seriesKey: 'g3-withholding', shortTitle: 'Withholding Tax & Statutory Summary (法定調書)',
+        startMD: '01-05', endMD: '01-31', noticeDays: 10,
+        milestonesMD: [{ md: '01-31', label: 'Jan 31 Cutoff' }],
+        checklist: [{ text: 'Compile annual withholding statements', done: false }, { text: 'File via e-Tax before Jan 31', done: false }],
+        notes: 'Annual January statutory filing.'
+      },
+      {
+        groupId: 'grp-3', seriesKey: 'g3-labor', shortTitle: 'Annual Insurance / Labor Renewal (年度更新)',
+        startMD: '06-01', endMD: '07-10', noticeDays: 14,
+        milestonesMD: [{ md: '07-10', label: 'Jul 10 Cutoff' }],
+        checklist: [{ text: 'Calculate annual payroll totals', done: false }, { text: 'Submit renewal & pay premium', done: false }],
+        notes: 'Annual renewal window (June 1 – July 10).'
+      }
+    ];
+
+    function getGroup(groupId) {
+      return ANNUAL_GROUPS.find(g => g.id === groupId);
+    }
+
+    function buildAnnualEvents() {
+      const list = [];
+      ANNUAL_SERIES.forEach(series => {
+        const grp = getGroup(series.groupId);
+        PLAN_YEARS.forEach(yr => {
+          const isPast = yr === 2026 && series.endMD < '12-23';
+          list.push({
+            id: `${series.seriesKey}-${yr}`,
+            groupId: series.groupId,
+            seriesKey: series.seriesKey,
+            seriesTitle: series.shortTitle,
+            annualYear: yr,
+            title: `${series.shortTitle} (${yr})`,
+            category: 'submission',
+            start: `${yr}-${series.startMD}`,
+            end: `${yr}-${series.endMD}`,
+            noticeDays: series.noticeDays,
+            progress: isPast ? 100 : (yr === 2026 ? 80 : 0),
+            recurrence: 'Annual (5Y Plan-Ahead)',
+            milestones: series.milestonesMD.map(m => ({ date: `${yr}-${m.md}`, label: `${m.label} '${String(yr).slice(2)}` })),
+            paperless: {
+              docId: yr === 2026 && series.groupId === 'grp-1' ? 220 : null,
+              docType: 'Annual Submission Doc',
+              tags: ['233-sync', 'cat:submission', grp.tagSlug, isPast ? 'status:renewed' : 'status:active']
+            },
+            checklist: series.checklist.map(c => ({ ...c, done: isPast })),
+            notes: series.notes
+          });
+        });
+      });
+      return list;
+    }
+
+    const EVENTS = [
+      ...buildAnnualEvents(),
+      {
+        id: 'rent-1', title: 'Building Rental Contract (2-Year Term)', category: 'contract',
+        start: '2025-04-01', end: '2027-03-31', noticeDays: 60, progress: 86,
+        recurrence: 'Every 2 Years (Auto-roll)',
+        milestones: [{ date: '2027-01-30', label: '60d Notice Cutoff' }, { date: '2027-03-31', label: 'Lease Expiry' }],
+        paperless: { docId: 142, docType: 'Rental Contract', tags: ['233-sync', 'cat:contract', 'status:active'] },
+        checklist: [{ text: 'Review renewal fee & rent terms', done: true }, { text: 'Notify landlord if cancelling (60d before)', done: false }, { text: 'Sign renewal & scan to Paperless-ngx', done: false }],
+        notes: 'Notice deadline is 2027-01-30 (60 days prior to March 31 expiry).'
+      },
+      {
+        id: 'rent-2', title: 'Building Rental Contract (Next Cycle)', category: 'contract',
+        start: '2027-04-01', end: '2029-03-31', noticeDays: 60, progress: 0,
+        recurrence: 'Every 2 Years (Auto-roll)',
+        milestones: [{ date: '2029-03-31', label: '2029 Lease Renewal' }],
+        paperless: { docId: null, docType: 'Rental Contract', tags: ['233-sync', 'cat:contract', 'status:planned'] },
+        checklist: [{ text: 'Attach renewed lease PDF from Paperless-ngx', done: false }],
+        notes: 'Projected next 2-year contract cycle shown in 5Y/10Y/All views.'
+      },
+      {
+        id: 'ins-1', title: 'Business & Fire Insurance Policy', category: 'contract',
+        start: '2026-06-01', end: '2027-05-31', noticeDays: 30, progress: 56,
+        recurrence: 'Annual',
+        milestones: [{ date: '2027-05-31', label: 'Policy Renewal' }],
+        paperless: { docId: 188, docType: 'Insurance Policy', tags: ['233-sync', 'cat:contract', 'status:active'] },
+        checklist: [{ text: 'Compare annual premium quote', done: false }, { text: 'Upload updated policy certificate', done: false }],
+        notes: 'Annual coverage renewal; 30-day notice window.'
+      },
+      {
+        id: 'license-1', title: "Driver's License Renewal (Gold / 5-Year)", category: 'official',
+        start: '2023-05-15', end: '2028-06-15', noticeDays: 60, progress: 70,
+        recurrence: 'Every 5 Years (Birthday Window)',
+        milestones: [{ date: '2028-04-15', label: 'Window Opens' }, { date: '2028-06-15', label: 'License Cutoff' }],
+        paperless: { docId: 89, docType: 'Driver License', tags: ['233-sync', 'cat:official', 'status:active'] },
+        checklist: [{ text: 'Wait for renewal postcard (1 month before birthday)', done: false }, { text: 'Bring current license + postcard + ¥3,000 fee', done: false }, { text: 'Scan new license to Paperless-ngx', done: false }],
+        notes: 'Window opens 1 month before birthday (2028-04-15) and closes 1 month after (2028-06-15).'
+      },
+      {
+        id: 'tax-2026', title: 'FY2026 Tax Return Submission Timeline', category: 'official',
+        start: '2027-01-15', end: '2027-03-15', noticeDays: 30, progress: 15,
+        recurrence: 'Annual',
+        milestones: [{ date: '2027-02-16', label: 'e-Tax Opens' }, { date: '2027-03-15', label: 'Filing Deadline' }],
+        paperless: { docId: 204, docType: 'Tax Return', tags: ['233-sync', 'cat:official', 'status:action-needed'] },
+        checklist: [{ text: 'Export 2026 receipts from Project 211_D', done: false }, { text: 'Reconcile bank statements & deductions', done: false }, { text: 'Submit via e-Tax before Mar 15', done: false }],
+        notes: 'Preparation opens mid-January; hard filing deadline is March 15.'
+      },
+      {
+        id: 'subsidy-1', title: 'Government Subsidy — Application & Report', category: 'temporary',
+        start: '2027-02-01', end: '2027-06-30', noticeDays: 21, progress: 10,
+        recurrence: 'One-Time (Temporary)',
+        milestones: [{ date: '2027-02-28', label: 'App Cutoff' }, { date: '2027-06-30', label: 'Final Report' }],
+        paperless: { docId: 215, docType: 'Government Subsidy', tags: ['233-sync', 'cat:event', 'status:active'] },
+        checklist: [{ text: 'Submit initial application by Feb 28', done: false }, { text: 'Collect vendor quotes & invoices', done: false }, { text: 'File final completion report by Jun 30', done: false }],
+        notes: 'Strict government window; missing the report deadline forfeits reimbursement.'
+      },
+      {
+        id: 'proj-211d', title: 'Project 211_D — Receipt OCR & FM17 Goal', category: 'project',
+        start: '2026-10-01', end: '2027-06-30', noticeDays: 30, progress: 45,
+        recurrence: 'Project Milestone',
+        milestones: [{ date: '2027-02-15', label: 'v1 Browser App' }, { date: '2027-06-30', label: 'v3 FM17 Runtime' }],
+        paperless: { docId: null, docType: 'Project Spec', tags: ['233-sync', 'cat:project', 'proj:211_D'] },
+        checklist: [{ text: 'Finalize COA_Codes & StoreName alias formats', done: false }, { text: 'Complete Browser App (Full + Simple mode)', done: false }, { text: 'Wire FileMaker 17 Runtime .mer adapter', done: false }],
+        notes: 'Shared core/ package powering Browser UI + FileMaker 17 Runtime.'
+      },
+      {
+        id: 'proj-231', title: 'Project 231 — Local 16GB-VRAM Accounting RAG', category: 'project',
+        start: '2027-01-10', end: '2027-09-30', noticeDays: 30, progress: 10,
+        recurrence: 'Project Milestone',
+        milestones: [{ date: '2027-04-30', label: 'OCR Index Ready' }, { date: '2027-09-30', label: 'RAG v1 Launch' }],
+        paperless: { docId: null, docType: 'Project Spec', tags: ['233-sync', 'cat:project', 'proj:231'] },
+        checklist: [{ text: 'Index Obsidian vault + Paperless-ngx OCR corpus', done: false }, { text: 'Benchmark 16GB VRAM local model retrieval', done: false }],
+        notes: 'Local accounting Q&A over Obsidian notes & Paperless-ngx PDFs.'
+      },
+      {
+        id: 'proj-233', title: 'Project 233 — Visual Schedule App (Ph 1 & 2)', category: 'project',
+        start: '2026-12-23', end: '2027-04-30', noticeDays: 14, progress: 25,
+        recurrence: 'Project Milestone',
+        milestones: [{ date: '2027-01-31', label: 'Phase 1 Local UI' }, { date: '2027-04-30', label: 'Phase 2 PLX Sync' }],
+        paperless: { docId: null, docType: 'Project Spec', tags: ['233-sync', 'cat:project', 'proj:233'] },
+        checklist: [{ text: 'Approve UI mockup views + 3 Custom Annual Groups', done: true }, { text: 'Build Phase 1 Local Python + SQLite Browser App', done: false }, { text: 'Connect Phase 2 Paperless-ngx REST API sync', done: false }],
+        notes: 'Kickoff Dec 23, 2026; Phase 2 Paperless-ngx sync targeted for Spring 2027.'
+      }
+    ];
+
+    const CARDS = [
+      { id: 'c0', type: 'holiday', title: 'Christmas / Year-End Prep', date: '2026-12-25', end: '2026-12-25', icon: '🎄', note: 'Confirm year-end office closures.' },
+      { id: 'c1', type: 'holiday', title: "New Year's Holidays (年末年始)", date: '2027-01-01', end: '2027-01-03', icon: '🎍', note: 'Banks & government offices closed.' },
+      { id: 'c2', type: 'birthday', title: 'Family Birthday — Mom', date: '2027-02-14', end: '2027-02-14', icon: '🎂', note: 'Send gift 3 days ahead.' },
+      { id: 'c7', type: 'holiday', title: 'Vernal Equinox Day (春分の日)', date: '2027-03-21', end: '2027-03-22', icon: '🌸', note: 'National holiday right after tax deadline.' },
+      { id: 'c3', type: 'holiday', title: 'Golden Week (GW)', date: '2027-04-29', end: '2027-05-05', icon: '🎏', note: 'Avoid scheduling contract deadlines during GW.' },
+      { id: 'c4', type: 'birthday', title: 'My Birthday (License Anchor)', date: '2027-05-15', end: '2027-05-15', icon: '🎉', note: 'Driver license renewal cycles anchor to this date.' },
+      { id: 'c5', type: 'holiday', title: 'Obon Holidays (お盆)', date: '2027-08-13', end: '2027-08-16', icon: '🏮', note: 'Many offices & clinics closed.' },
+      { id: 'c6', type: 'holiday', title: 'Year-End Cutoff (仕事納め)', date: '2027-12-28', end: '2027-12-31', icon: '🗓️', note: 'Final banking day of 2027.' }
+    ];
+
+    const state = {
+      view: 'gantt',
+      range: '2y',
+      anchor: 'rolling',
+      showHolidays: true,
+      submissionStyle: 'gantt',
+      activeCategories: new Set(['submission', 'project', 'contract', 'official', 'temporary']),
+      selectedId: 'g1-farm-plan-2027',
+      calYear: 2027,
+      calMonth: 2
+    };
+
+    const formState = { kind: 'schedule', category: 'submission', groupId: 'grp-1', dateMode: 'span', milestones: [], checklist: [] };
+
+    const parseDate = s => new Date(s + 'T00:00:00');
+    const addMonths = (d, m) => { const x = new Date(d.getTime()); x.setMonth(x.getMonth() + m); return x; };
+    const addDays = (d, n) => { const x = new Date(d.getTime()); x.setDate(x.getDate() + n); return x; };
+    const formatDate = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const daysBetween = (a, b) => Math.round((b - a) / 86400000);
+    const pctPos = (d, s, e) => ((d - s) / (e - s)) * 100;
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+    function eventColor(ev) {
+      if (ev.groupId) {
+        const grp = getGroup(ev.groupId);
+        if (grp) return grp.colorVar;
+      }
+      return CATEGORIES[ev.category].colorVar;
+    }
+
+    function eventDisplayTitle(ev) {
+      if (ev.groupId) {
+        const grp = getGroup(ev.groupId);
+        if (grp) return `${grp.name} — ${ev.title}`;
+      }
+      return ev.title;
+    }
+
+    function filteredEvents() {
+      return EVENTS.filter(e => {
+        if (!state.activeCategories.has(e.category)) return false;
+        if (e.groupId) {
+          const grp = getGroup(e.groupId);
+          if (!grp || !grp.visible) return false;
+          if (e.annualYear && !grp.activeYears.has(e.annualYear)) return false;
+        }
+        return true;
+      });
+    }
+
+    function getStatus(ev) {
+      const end = parseDate(ev.end);
+      const noticeStart = addDays(end, -(ev.noticeDays || 0));
+      const daysLeft = daysBetween(TODAY, end);
+      if (ev.progress >= 100) return { label: 'Completed', color: 'var(--success)', daysLeft };
+      if (daysLeft < 0) return { label: 'Overdue', color: 'var(--error)', daysLeft };
+      if (ev.noticeDays > 0 && TODAY >= noticeStart) return { label: 'Action Window', color: 'var(--warning)', daysLeft };
+      if (daysLeft <= 90) return { label: 'Prepare Soon', color: 'var(--chart-5)', daysLeft };
+      return { label: 'On Track', color: 'var(--success)', daysLeft };
+    }
+
+    function getWindowBounds() {
+      if (state.range === 'all') return { start: new Date('2025-01-01T00:00:00'), end: new Date('2032-01-01T00:00:00') };
+      const start = state.anchor === 'calendar' ? new Date(TODAY.getFullYear(), 0, 1) : new Date(TODAY.getFullYear(), TODAY.getMonth(), 1);
+      const monthsMap = { '6m': 6, '12m': 12, '2y': 24, '5y': 60, '10y': 120 };
+      return { start, end: addMonths(start, monthsMap[state.range]) };
+    }
+
+    function getTicks(start, end) {
+      const totalMonths = (end.getFullYear() - start.getFullYear()) * 12 + (end.getMonth() - start.getMonth());
+      const stepMonths = totalMonths > 72 ? 12 : totalMonths > 36 ? 6 : totalMonths > 18 ? 3 : totalMonths > 12 ? 2 : 1;
+      const cur = new Date(start.getFullYear(), start.getMonth(), 1), ticks = [];
+      const monthNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      while (cur < end) {
+        ticks.push({ pct: pctPos(cur, start, end), label: stepMonths >= 12 ? String(cur.getFullYear()) : `${monthNames[cur.getMonth()]} ${String(cur.getFullYear()).slice(2)}`, isYear: cur.getMonth() === 0 });
+        cur.setMonth(cur.getMonth() + stepMonths);
+      }
+      return ticks;
+    }
+
+    // --- DIRECT CHART DRAG ENGINE ---
+    let dragCtx = null;
+    const hud = document.getElementById('drag-hud');
+
+    function xToDate(clientX, trackRect, start, end) {
+      const ratio = clamp((clientX - trackRect.left) / trackRect.width, 0, 1);
+      const d = new Date(start.getTime() + ratio * (end.getTime() - start.getTime()));
+      d.setHours(0, 0, 0, 0);
+      return d;
+    }
+
+    window.startNoticeDrag = function(e, evId) {
+      e.preventDefault(); e.stopPropagation();
+      const ev = EVENTS.find(x => x.id === evId);
+      const trackEl = e.currentTarget.closest('[data-track="true"]');
+      if (!ev || !trackEl) return;
+      const { start, end } = getWindowBounds();
+      dragCtx = {
+        type: 'notice', ev, trackEl, trackRect: trackEl.getBoundingClientRect(),
+        start, end, startX: e.clientX, moved: false,
+        barEl: e.currentTarget.closest('[data-bar="true"]'),
+        noticeEl: e.currentTarget.closest('[data-notice-seg="true"]'),
+        newNoticeDays: ev.noticeDays
+      };
+      hud.classList.remove('hidden');
+      updateDragHUD(e.clientX, e.clientY, `⚠ Notice: ${ev.noticeDays}d (starts ${formatDate(addDays(parseDate(ev.end), -ev.noticeDays))})`);
+    };
+
+    window.startMilestoneDrag = function(e, evId, msIdx) {
+      e.preventDefault(); e.stopPropagation();
+      const ev = EVENTS.find(x => x.id === evId);
+      const trackEl = e.currentTarget.closest('[data-track="true"]');
+      if (!ev || !ev.milestones || !ev.milestones[msIdx] || !trackEl) return;
+      const { start, end } = getWindowBounds();
+      dragCtx = {
+        type: 'milestone', ev, msIdx, msEl: e.currentTarget, trackEl,
+        trackRect: trackEl.getBoundingClientRect(), start, end,
+        startX: e.clientX, moved: false, newDateStr: ev.milestones[msIdx].date
+      };
+    };
+
+    function updateDragHUD(x, y, text) {
+      hud.textContent = text;
+      hud.style.left = Math.min(window.innerWidth - 260, x + 12) + 'px';
+      hud.style.top = Math.max(8, y - 34) + 'px';
+    }
+
+    window.addEventListener('pointermove', e => {
+      if (!dragCtx) return;
+      if (Math.abs(e.clientX - dragCtx.startX) > 3) dragCtx.moved = true;
+      if (!dragCtx.moved && dragCtx.type === 'milestone') return;
+      const d = xToDate(e.clientX, dragCtx.trackRect, dragCtx.start, dragCtx.end);
+      const iso = formatDate(d);
+      if (dragCtx.type === 'notice') {
+        const ev = dragCtx.ev, evStart = parseDate(ev.start), evEnd = parseDate(ev.end);
+        const spanDays = Math.max(7, daysBetween(evStart, evEnd));
+        const newNotice = clamp(daysBetween(d, evEnd), 0, Math.min(365, spanDays));
+        dragCtx.newNoticeDays = newNotice;
+        const noticeStartDate = addDays(evEnd, -newNotice);
+        if (dragCtx.barEl && dragCtx.noticeEl) {
+          const leftPct = Math.max(0, pctPos(evStart, dragCtx.start, dragCtx.end));
+          const rightPct = Math.min(100, pctPos(evEnd, dragCtx.start, dragCtx.end));
+          const noticeStartPct = Math.max(leftPct, pctPos(noticeStartDate, dragCtx.start, dragCtx.end));
+          const relW = rightPct > leftPct ? clamp(((rightPct - noticeStartPct) / (rightPct - leftPct)) * 100, 0, 100) : 0;
+          dragCtx.noticeEl.style.width = (newNotice > 0 ? Math.max(2, relW) : 0) + '%';
+        }
+        hud.classList.remove('hidden');
+        updateDragHUD(e.clientX, e.clientY, `⚠ Notice: ${newNotice}d (starts ${formatDate(noticeStartDate)})`);
+      } else if (dragCtx.type === 'milestone') {
+        dragCtx.newDateStr = iso;
+        dragCtx.msEl.style.left = clamp(pctPos(d, dragCtx.start, dragCtx.end), 0, 100) + '%';
+        hud.classList.remove('hidden');
+        updateDragHUD(e.clientX, e.clientY, `◆ ${dragCtx.ev.milestones[dragCtx.msIdx].label} → ${iso}`);
+      }
+    });
+
+    window.addEventListener('pointerup', () => {
+      if (!dragCtx) return;
+      const ctx = dragCtx;
+      dragCtx = null;
+      hud.classList.add('hidden');
+      if (ctx.type === 'notice') { ctx.ev.noticeDays = ctx.newNoticeDays; state.selectedId = ctx.ev.id; render(); }
+      else if (ctx.type === 'milestone') { if (ctx.moved) ctx.ev.milestones[ctx.msIdx].date = ctx.newDateStr; state.selectedId = ctx.ev.id; render(); }
+    });
+
+    function renderAnnualGroupsPanel() {
+      const panel = document.getElementById('annual-groups-panel');
+      // Avoid blowing away an actively focused name input
+      const activeEl = document.activeElement;
+      const focusedGroupId = activeEl && activeEl.dataset && activeEl.dataset.groupNameInput ? activeEl.dataset.groupNameInput : null;
+      const caretPos = focusedGroupId ? activeEl.selectionStart : null;
+
+      panel.innerHTML = ANNUAL_GROUPS.map((grp, idx) => `
+        <div class="flex flex-wrap items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border ${grp.visible ? 'border-[var(--border)] bg-[var(--content)]' : 'border-[var(--card-border)] bg-[var(--background)] opacity-60'}">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <label class="inline-flex items-center gap-1.5 text-xs cursor-pointer select-none shrink-0" title="Display or hide this group">
+              <input type="checkbox" ${grp.visible ? 'checked' : ''} onchange="toggleGroupVisible('${grp.id}')" class="accent-[var(--primary)]" />
+              <span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:${grp.colorVar}"></span>
+            </label>
+            <input type="text"
+                   id="grp-input-${grp.id}"
+                   data-group-name-input="${grp.id}"
+                   value="${grp.name.replace(/"/g, '&quot;')}"
+                   placeholder="Group ${idx + 1} name..."
+                   oninput="renameGroupLive('${grp.id}', this.value)"
+                   onblur="finalizeGroupName('${grp.id}', this.value, ${idx + 1})"
+                   onkeydown="if(event.key==='Enter'){this.blur();}"
+                   aria-label="Edit group name"
+                   title="Click and type to rename this group"
+                   class="px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] focus:border-[var(--primary)] focus:ring-1 focus:ring-[var(--primary)] text-xs font-semibold text-[var(--foreground)] w-44 sm:w-52 focus:outline-none" />
+            <button type="button"
+                    onclick="focusGroupInput('${grp.id}')"
+                    title="Rename group"
+                    class="px-1.5 py-1 rounded-md border border-[var(--card-border)] bg-[var(--card)] text-xs text-[var(--muted-foreground)] hover:border-[var(--primary)] hover:text-[var(--foreground)] cursor-pointer shrink-0">✎</button>
+            <span class="text-xs font-mono text-[var(--muted-foreground)] hidden md:inline">${grp.visible ? 'Shown' : 'Hidden'}</span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1 ${grp.visible ? '' : 'pointer-events-none opacity-40'}">
+            ${PLAN_YEARS.map(yr => {
+              const checked = grp.activeYears.has(yr);
+              return `
+                <label class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded border text-xs font-mono cursor-pointer select-none ${checked ? 'border-[var(--primary)] bg-[var(--card)] text-[var(--foreground)] font-semibold' : 'border-[var(--card-border)] text-[var(--muted-foreground)] opacity-65'}">
+                  <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleGroupYear('${grp.id}', ${yr})" class="accent-[var(--primary)]" />
+                  <span>${yr}</span>
+                </label>`;
+            }).join('')}
+            <button onclick="setGroupYears('${grp.id}', true)" class="px-1.5 py-0.5 rounded border border-[var(--card-border)] bg-[var(--card)] text-xs text-[var(--muted-foreground)] cursor-pointer hover:border-[var(--primary)]">All</button>
+            <button onclick="setGroupYears('${grp.id}', false)" class="px-1.5 py-0.5 rounded border border-[var(--card-border)] bg-[var(--card)] text-xs text-[var(--muted-foreground)] cursor-pointer hover:border-[var(--primary)]">None</button>
+          </div>
+        </div>
+      `).join('');
+
+      if (focusedGroupId) {
+        const restored = panel.querySelector(`[data-group-name-input="${focusedGroupId}"]`);
+        if (restored) {
+          restored.focus();
+          if (caretPos !== null) restored.setSelectionRange(caretPos, caretPos);
+        }
+      }
+    }
+
+    function renderControls() {
+      document.querySelectorAll('.view-btn').forEach(btn => {
+        const active = btn.dataset.view === state.view;
+        btn.className = active
+          ? 'view-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer'
+          : 'view-btn px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] hover:border-[var(--primary)] cursor-pointer';
+      });
+      const isCal = state.view === 'calendar';
+      document.getElementById('timeline-controls').classList.toggle('hidden', isCal);
+      document.getElementById('calendar-controls').classList.toggle('hidden', !isCal);
+      document.getElementById('calendar-controls').classList.toggle('flex', isCal);
+      if (isCal) {
+        const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+        document.getElementById('cal-month-label').textContent = `${monthNames[state.calMonth]} ${state.calYear}`;
+      }
+      document.querySelectorAll('.range-btn').forEach((btn, i, arr) => {
+        const active = btn.dataset.range === state.range, br = i < arr.length - 1 ? 'border-r border-[var(--border)]' : '';
+        btn.className = active ? `range-btn px-2.5 py-1 text-xs font-semibold cursor-pointer ${br} bg-[var(--primary)] text-[var(--primary-foreground)]` : `range-btn px-2.5 py-1 text-xs font-medium cursor-pointer ${br} bg-[var(--content)] text-[var(--foreground)]`;
+      });
+      document.querySelectorAll('.anchor-btn').forEach((btn, i, arr) => {
+        const active = btn.dataset.anchor === state.anchor, br = i < arr.length - 1 ? 'border-r border-[var(--border)]' : '';
+        btn.className = active ? `anchor-btn px-2.5 py-1 text-xs font-semibold cursor-pointer ${br} bg-[var(--primary)] text-[var(--primary-foreground)]` : `anchor-btn px-2.5 py-1 text-xs font-medium cursor-pointer ${br} bg-[var(--content)] text-[var(--foreground)]`;
+      });
+      document.querySelectorAll('.submode-btn').forEach((btn, i, arr) => {
+        const active = btn.dataset.submode === state.submissionStyle, br = i < arr.length - 1 ? 'border-r border-[var(--border)]' : '';
+        btn.className = active ? `submode-btn px-2.5 py-1 text-xs font-semibold cursor-pointer ${br} bg-[var(--primary)] text-[var(--primary-foreground)]` : `submode-btn px-2.5 py-1 text-xs font-medium cursor-pointer ${br} bg-[var(--content)] text-[var(--foreground)]`;
+      });
+
+      renderAnnualGroupsPanel();
+
+      const catContainer = document.getElementById('category-filters');
+      catContainer.innerHTML = '<span class="text-xs font-medium text-[var(--muted-foreground)]">Categories:</span>';
+      Object.values(CATEGORIES).forEach(cat => {
+        const on = state.activeCategories.has(cat.id), btn = document.createElement('button');
+        btn.className = `inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs border cursor-pointer transition-opacity ${on ? 'opacity-100 border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] font-medium' : 'opacity-45 border-[var(--card-border)] text-[var(--muted-foreground)]'}`;
+        btn.innerHTML = `<span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${cat.colorVar}"></span><span>${cat.label}</span>`;
+        btn.onclick = () => { if (state.activeCategories.has(cat.id)) { if (state.activeCategories.size > 1) state.activeCategories.delete(cat.id); } else { state.activeCategories.add(cat.id); } render(); };
+        catContainer.appendChild(btn);
+      });
+
+      const banners = {
+        gantt: '<strong>📊 Interactive Gantt Chart:</strong> Rename or toggle any of the 3 Annual Doc Groups above. Drag the <strong>white grip handle</strong> to resize Notice Windows or drag any <strong>◆ Milestone</strong> to reschedule.',
+        roadmap: '<strong>🧭 Interactive Milestone Roadmap:</strong> Drag any <strong>◆ Milestone</strong> left/right along its lane to reschedule it across all views.',
+        calendar: '<strong>📅 Calendar View:</strong> Monthly grid showing visible Annual Doc Groups, deadlines, notice starts, milestones, and Holiday/Birthday cards.',
+        radar: '<strong>🎯 Upcoming Radar:</strong> Urgency buckets (≤ 90 Days → This Year → Multi-Year Horizon) filtered by your visible Annual Doc Groups.',
+        split: '<strong>🧩 Split View:</strong> Interactive draggable Gantt Chart alongside the persistent Checklist & Paperless-ngx Inspector.'
+      };
+      const { start, end } = getWindowBounds();
+      const rightLabel = isCal ? `Showing ${state.calYear}-${String(state.calMonth + 1).padStart(2, '0')}` : `Window: ${formatDate(start)} → ${formatDate(end)}`;
+      document.getElementById('view-banner').innerHTML = `<span>${banners[state.view]}</span><span class="font-mono text-[var(--foreground)] shrink-0">${rightLabel}</span>`;
+    }
+
+    function renderBarPiece(ev, colorVar, start, end, compact, stacked = false) {
+      const evStart = parseDate(ev.start), evEnd = parseDate(ev.end);
+      if (evEnd < start || evStart > end) return '';
+      const leftPct = Math.max(0, pctPos(evStart, start, end));
+      const rightPct = Math.min(100, pctPos(evEnd, start, end));
+      const widthPct = Math.max(2.5, rightPct - leftPct);
+
+      const noticeDate = addDays(evEnd, -(ev.noticeDays || 0));
+      const noticeStartPct = Math.max(leftPct, pctPos(noticeDate, start, end));
+      const noticeWidthRel = (ev.noticeDays > 0 && rightPct > leftPct) ? clamp(((rightPct - noticeStartPct) / (rightPct - leftPct)) * 100, 2, 100) : 0;
+      const isSelected = state.selectedId === ev.id;
+
+      const diamonds = (ev.milestones || []).map((m, idx) => {
+        const md = parseDate(m.date);
+        if (md < start || md > end) return '';
+        const mp = pctPos(md, start, end);
+        return `
+          <div data-drag="milestone"
+               onpointerdown="startMilestoneDrag(event, '${ev.id}', ${idx})"
+               title="Drag to move Milestone: ${m.label} (${m.date})"
+               class="drag-handle absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3 h-3 diamond border border-[var(--background)] bg-[var(--foreground)] z-30 shadow-sm cursor-grab active:cursor-grabbing hover:scale-125 transition-transform"
+               style="left:${mp}%"></div>`;
+      }).join('');
+
+      const barLabel = stacked
+        ? String(ev.annualYear || ev.end.slice(0, 4))
+        : (compact ? ev.title.split('—')[0] : ev.title);
+
+      return `
+        <div data-bar="true"
+             onclick="event.stopPropagation(); selectEvent('${ev.id}')"
+             title="${eventDisplayTitle(ev)} (${ev.start} → ${ev.end} · Notice: ${ev.noticeDays}d)"
+             class="${stacked ? 'absolute top-1/2 -translate-y-1/2' : 'relative'} h-6 rounded-md overflow-visible flex items-center shadow-sm cursor-pointer ${isSelected ? 'ring-2 ring-[var(--primary)] z-20' : 'z-10'}"
+             style="${stacked ? `left:${leftPct}%` : `margin-left:${leftPct}%`}; width:${widthPct}%; background:${colorVar}; opacity: 0.94;">
+          ${ev.progress > 0 ? `<div class="absolute inset-y-0 left-0 rounded-l-md bg-[var(--foreground)] opacity-15 pointer-events-none" style="width:${ev.progress}%"></div>` : ''}
+          <div data-notice-seg="true"
+               class="absolute top-0 bottom-0 right-0 rounded-r-md notice-stripe"
+               style="width:${noticeWidthRel}%; background: var(--warning); opacity: 0.95;">
+            <div onpointerdown="startNoticeDrag(event, '${ev.id}')"
+                 title="Drag left/right to resize Notice Window (${ev.noticeDays}d)"
+                 class="drag-handle absolute -left-1.5 top-0 bottom-0 w-3 flex items-center justify-center cursor-ew-resize z-30 group">
+              <span class="w-1 h-4 rounded-full bg-[var(--background)] shadow border border-[var(--foreground)] opacity-85 group-hover:scale-y-125 transition-transform"></span>
+            </div>
+          </div>
+          <span class="relative z-10 px-2 text-xs font-medium truncate text-[var(--primary-foreground)] pointer-events-none">${barLabel}</span>
+        </div>
+        ${diamonds}`;
+    }
+
+    function buildGanttHTML(compact = false) {
+      const { start, end } = getWindowBounds(), ticks = getTicks(start, end), todayPct = pctPos(TODAY, start, end), showToday = todayPct >= 0 && todayPct <= 100, events = filteredEvents();
+
+      // Holiday & Birthday Rail
+      let holidayRail = '';
+      if (state.showHolidays) {
+        const pins = CARDS.filter(c => { const d = parseDate(c.date); return d >= start && d <= end; }).map(c => {
+          const left = clamp(pctPos(parseDate(c.date), start, end), 2, 96);
+          return `<div title="${c.title} (${c.date}) — ${c.note}" class="absolute top-1.5 -translate-x-1/2 px-1.5 py-0.5 rounded-md text-xs border border-[var(--border)] bg-[var(--card)] shadow-sm whitespace-nowrap flex items-center gap-1" style="left:${left}%"><span>${c.icon}</span><span class="hidden md:inline max-w-[95px] truncate">${c.title.split(' ')[0]}</span></div>`;
+        }).join('');
+        holidayRail = `
+          <div class="grid grid-cols-12 border-b border-[var(--card-border)] bg-[var(--content)]">
+            <div class="col-span-4 sm:col-span-3 p-2.5 text-xs font-medium text-[var(--muted-foreground)] border-r border-[var(--card-border)] flex items-center gap-1.5">
+              <span>🗓️</span><span>Holidays & Birthdays</span>
+            </div>
+            <div class="col-span-8 sm:col-span-9 relative h-10 overflow-hidden">
+              ${showToday ? `<div class="absolute top-0 bottom-0 w-px bg-[var(--error)] z-10" style="left:${todayPct}%"></div>` : ''}
+              ${pins || `<div class="text-xs text-[var(--muted-foreground)] px-3 py-2.5">Zoom to 6M–2Y to view individual holiday & birthday pins</div>`}
+            </div>
+          </div>`;
+      }
+
+      // Optional Holiday-Style Pin Rails (1 slim rail per visible Annual Doc Group!)
+      let submissionRails = '';
+      if (state.submissionStyle === 'rail' && state.activeCategories.has('submission')) {
+        submissionRails = ANNUAL_GROUPS.filter(g => g.visible).map(grp => {
+          const grpEvents = events.filter(e => e.groupId === grp.id && parseDate(e.end) >= start && parseDate(e.end) <= end);
+          const pins = grpEvents.map(ev => {
+            const left = clamp(pctPos(parseDate(ev.end), start, end), 2, 96);
+            const isSel = state.selectedId === ev.id;
+            const shortLabel = (ev.seriesTitle || ev.title).split(' (')[0];
+            return `
+              <button onclick="selectEvent('${ev.id}')"
+                      title="${eventDisplayTitle(ev)} · Due ${ev.end} (Notice: ${ev.noticeDays}d)"
+                      class="absolute top-1.5 -translate-x-1/2 px-1.5 py-0.5 rounded-md text-xs border shadow-sm whitespace-nowrap flex items-center gap-1 cursor-pointer ${isSel ? 'border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] z-20' : 'border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:border-[var(--primary)]'}"
+                      style="left:${left}%">
+                <span class="w-2 h-2 rounded-full shrink-0" style="background:${grp.colorVar}"></span>
+                <span class="max-w-[105px] truncate">${shortLabel} '${String(ev.annualYear || ev.end.slice(0,4)).slice(2)}</span>
+              </button>`;
+          }).join('');
+          return `
+            <div class="grid grid-cols-12 border-b border-[var(--card-border)] bg-[var(--content)]">
+              <div class="col-span-4 sm:col-span-3 p-2.5 text-xs font-semibold border-r border-[var(--card-border)] flex items-center gap-1.5 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:${grp.colorVar}"></span>
+                <span class="truncate">📋 ${grp.name}</span>
+              </div>
+              <div class="col-span-8 sm:col-span-9 relative h-10 overflow-hidden">
+                ${ticks.map(t => `<div class="absolute top-0 bottom-0 border-l ${t.isYear ? 'border-[var(--border)]' : 'border-[var(--card-border)]'} opacity-50 pointer-events-none" style="left:${t.pct}%"></div>`).join('')}
+                ${showToday ? `<div class="absolute top-0 bottom-0 w-px bg-[var(--error)] z-10" style="left:${todayPct}%"></div>` : ''}
+                ${pins || `<div class="text-xs text-[var(--muted-foreground)] px-3 py-2.5">Check years (2026–2030) for ${grp.name} above</div>`}
+              </div>
+            </div>`;
+        }).join('');
+      }
+
+      // Submission Gantt Lanes (1 lane per visible Annual Doc Group!)
+      let submissionLanes = '';
+      if (state.submissionStyle === 'gantt' && state.activeCategories.has('submission')) {
+        submissionLanes = ANNUAL_GROUPS.filter(g => g.visible).map(grp => {
+          const grpEvents = events.filter(e => e.groupId === grp.id);
+          const seriesMap = new Map();
+          grpEvents.forEach(ev => {
+            const key = ev.seriesKey || ev.id;
+            if (!seriesMap.has(key)) seriesMap.set(key, { title: ev.seriesTitle || ev.title, items: [] });
+            seriesMap.get(key).items.push(ev);
+          });
+          const rowsHTML = Array.from(seriesMap.values()).map(s => {
+            const visibleItems = s.items.filter(ev => parseDate(ev.end) >= start && parseDate(ev.start) <= end);
+            if (!visibleItems.length) return '';
+            const anySelected = visibleItems.some(ev => ev.id === state.selectedId);
+            const yearsLabel = visibleItems.map(ev => ev.annualYear || ev.end.slice(0, 4)).join(', ');
+            return `
+              <div class="grid grid-cols-12 border-b border-[var(--card-border)] last:border-b-0 hover:bg-[var(--content)] ${anySelected ? 'bg-[var(--content)]' : ''}">
+                <div class="col-span-4 sm:col-span-3 p-2.5 border-r border-[var(--card-border)] min-w-0 cursor-pointer" onclick="selectEvent('${visibleItems[0].id}')">
+                  <div class="text-xs font-medium truncate flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full shrink-0" style="background:${grp.colorVar}"></span>
+                    <span class="truncate">${s.title}</span>
+                  </div>
+                  <div class="text-xs text-[var(--muted-foreground)] font-mono mt-0.5 truncate">Plotted: ${yearsLabel}</div>
+                </div>
+                <div data-track="true" class="col-span-8 sm:col-span-9 relative py-2.5 px-1 min-h-[46px]">
+                  ${ticks.map(t => `<div class="absolute top-0 bottom-0 border-l ${t.isYear ? 'border-[var(--border)]' : 'border-[var(--card-border)]'} opacity-50 pointer-events-none" style="left:${t.pct}%"></div>`).join('')}
+                  ${showToday ? `<div class="absolute top-0 bottom-0 w-0.5 bg-[var(--error)] z-10 pointer-events-none" style="left:${todayPct}%"></div>` : ''}
+                  ${visibleItems.map(ev => renderBarPiece(ev, grp.colorVar, start, end, compact, true)).join('')}
+                </div>
+              </div>`;
+          }).join('');
+
+          return rowsHTML.trim() ? `
+            <div class="border-b border-[var(--border)]">
+              <div class="px-3 py-1.5 bg-[var(--content)] border-b border-[var(--card-border)] flex items-center justify-between">
+                <div class="flex items-center gap-2 text-xs font-semibold">
+                  <span class="w-2.5 h-2.5 rounded-sm" style="background:${grp.colorVar}"></span>
+                  <span>📋 ${grp.name}</span>
+                  <span class="text-xs font-normal text-[var(--muted-foreground)]">(${grp.activeYears.size}/5 years plotted)</span>
+                </div>
+                <span class="text-xs font-mono text-[var(--muted-foreground)]">cat:submission · ${grp.tagSlug}</span>
+              </div>
+              ${rowsHTML}
+            </div>` : '';
+        }).join('');
+      }
+
+      // Other 4 Categories
+      const otherLanes = Object.values(CATEGORIES)
+        .filter(cat => cat.id !== 'submission' && state.activeCategories.has(cat.id))
+        .map(cat => {
+          const rowsHTML = events.filter(e => e.category === cat.id).map(ev => {
+            const evStart = parseDate(ev.start), evEnd = parseDate(ev.end);
+            if (evEnd < start || evStart > end) return '';
+            const isSelected = state.selectedId === ev.id, status = getStatus(ev);
+            return `
+              <div class="grid grid-cols-12 border-b border-[var(--card-border)] last:border-b-0 hover:bg-[var(--content)] cursor-pointer ${isSelected ? 'bg-[var(--content)]' : ''}" onclick="selectEvent('${ev.id}')">
+                <div class="col-span-4 sm:col-span-3 p-2.5 border-r border-[var(--card-border)] min-w-0">
+                  <div class="text-xs font-medium truncate flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full shrink-0" style="background:${status.color}"></span>
+                    <span class="truncate">${ev.title}</span>
+                  </div>
+                  <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)] font-mono mt-0.5">
+                    <span class="truncate">${ev.start.slice(0,7)} → ${ev.end.slice(0,7)}</span>
+                    <span class="shrink-0 ml-1">${ev.progress}%</span>
+                  </div>
+                </div>
+                <div data-track="true" class="col-span-8 sm:col-span-9 relative py-2.5 px-1 flex items-center min-h-[46px]">
+                  ${ticks.map(t => `<div class="absolute top-0 bottom-0 border-l ${t.isYear ? 'border-[var(--border)]' : 'border-[var(--card-border)]'} opacity-50 pointer-events-none" style="left:${t.pct}%"></div>`).join('')}
+                  ${showToday ? `<div class="absolute top-0 bottom-0 w-0.5 bg-[var(--error)] z-10 pointer-events-none" style="left:${todayPct}%"></div>` : ''}
+                  ${renderBarPiece(ev, cat.colorVar, start, end, compact, false)}
+                </div>
+              </div>`;
+          }).join('');
+          return rowsHTML.trim() ? `
+            <div class="border-b border-[var(--border)] last:border-b-0">
+              <div class="px-3 py-1.5 bg-[var(--content)] border-b border-[var(--card-border)] flex items-center justify-between">
+                <div class="flex items-center gap-2 text-xs font-semibold">
+                  <span class="w-2.5 h-2.5 rounded-sm" style="background:${cat.colorVar}"></span>
+                  <span>${cat.label}</span>
+                </div>
+                <span class="text-xs font-mono text-[var(--muted-foreground)]">${cat.tag}</span>
+              </div>
+              ${rowsHTML}
+            </div>` : '';
+        }).join('');
+
+      return `
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden">
+          <div class="overflow-x-auto">
+            <div class="min-w-[680px]">
+              <div class="grid grid-cols-12 border-b border-[var(--border)] bg-[var(--content)]">
+                <div class="col-span-4 sm:col-span-3 p-2.5 text-xs font-semibold text-[var(--muted-foreground)] border-r border-[var(--card-border)]">Task / Contract / Doc</div>
+                <div class="col-span-8 sm:col-span-9 relative h-9">
+                  ${ticks.map(t => `<div class="absolute top-0 bottom-0 border-l ${t.isYear ? 'border-[var(--border)] font-semibold text-[var(--foreground)]' : 'border-[var(--card-border)] text-[var(--muted-foreground)]'} pl-1.5 flex items-center text-xs font-mono" style="left:${t.pct}%">${t.label}</div>`).join('')}
+                  ${showToday ? `<div class="absolute top-0 bottom-0 w-0.5 bg-[var(--error)] z-10" style="left:${todayPct}%"><span class="absolute -top-0.5 left-1 text-xs font-mono font-semibold text-[var(--error)]">Today</span></div>` : ''}
+                </div>
+              </div>
+              ${holidayRail}
+              ${submissionRails}
+              ${submissionLanes}
+              ${otherLanes}
+              ${(!submissionLanes && !otherLanes && !submissionRails) ? `<div class="p-6 text-center text-xs text-[var(--muted-foreground)]">No events visible in this window.</div>` : ''}
+            </div>
+          </div>
+          <div class="px-3 py-2 bg-[var(--content)] border-t border-[var(--card-border)] flex flex-wrap items-center gap-4 text-xs text-[var(--muted-foreground)]">
+            <span class="inline-flex items-center gap-1.5"><span class="w-4 h-2.5 rounded-sm notice-stripe inline-block" style="background:var(--warning)"></span> <strong>Drag white edge</strong> to resize Notice Window</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 diamond bg-[var(--foreground)] inline-block"></span> <strong>Drag ◆</strong> to move Milestone</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-0.5 h-3 bg-[var(--error)] inline-block"></span> Today</span>
+          </div>
+        </div>`;
+    }
+
+    function buildRoadmapHTML() {
+      const { start, end } = getWindowBounds(), ticks = getTicks(start, end), todayPct = pctPos(TODAY, start, end), showToday = todayPct >= 0 && todayPct <= 100, events = filteredEvents();
+      const allMilestones = [];
+      events.forEach(ev => (ev.milestones || []).forEach((m, msIdx) => {
+        const d = parseDate(m.date);
+        if (d >= start && d <= end) allMilestones.push({ ...m, msIdx, dateObj: d, ev, color: eventColor(ev), laneLabel: ev.groupId ? getGroup(ev.groupId).name : CATEGORIES[ev.category].label });
+      }));
+      allMilestones.sort((a, b) => a.dateObj - b.dateObj);
+
+      const lanesList = [];
+      if (state.activeCategories.has('submission')) {
+        ANNUAL_GROUPS.filter(g => g.visible).forEach(grp => {
+          lanesList.push({
+            label: `📋 ${grp.name}`, colorVar: grp.colorVar,
+            milestones: allMilestones.filter(m => m.ev.groupId === grp.id),
+            spans: events.filter(e => e.groupId === grp.id && parseDate(e.end) >= start && parseDate(e.start) <= end)
+          });
+        });
+      }
+      Object.values(CATEGORIES).filter(c => c.id !== 'submission' && state.activeCategories.has(c.id)).forEach(cat => {
+        lanesList.push({
+          label: cat.label, colorVar: cat.colorVar,
+          milestones: allMilestones.filter(m => m.ev.category === cat.id),
+          spans: events.filter(e => e.category === cat.id && parseDate(e.end) >= start && parseDate(e.start) <= end)
+        });
+      });
+
+      const tracks = lanesList.map(lane => `
+        <div class="grid grid-cols-12 border-b border-[var(--card-border)] last:border-b-0">
+          <div class="col-span-3 sm:col-span-2 p-3 border-r border-[var(--card-border)] bg-[var(--content)] flex flex-col justify-center">
+            <div class="flex items-center gap-1.5 text-xs font-semibold">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${lane.colorVar}"></span>
+              <span class="leading-tight truncate">${lane.label}</span>
+            </div>
+            <div class="text-xs font-mono text-[var(--muted-foreground)] mt-1">${lane.milestones.length} milestones</div>
+          </div>
+          <div data-track="true" class="col-span-9 sm:col-span-10 relative min-h-[104px] py-4 px-2">
+            ${ticks.map(t => `<div class="absolute top-0 bottom-0 border-l ${t.isYear ? 'border-[var(--border)]' : 'border-[var(--card-border)]'} opacity-50 pointer-events-none" style="left:${t.pct}%"></div>`).join('')}
+            ${showToday ? `<div class="absolute top-0 bottom-0 w-0.5 bg-[var(--error)] z-10 pointer-events-none" style="left:${todayPct}%"></div>` : ''}
+            <div class="absolute left-0 right-0 top-1/2 h-0.5 bg-[var(--border)]"></div>
+            ${lane.spans.map(ev => {
+              const l = Math.max(0, pctPos(parseDate(ev.start), start, end)), r = Math.min(100, pctPos(parseDate(ev.end), start, end));
+              return `<div onclick="selectEvent('${ev.id}')" title="${eventDisplayTitle(ev)}" class="absolute top-1/2 -translate-y-1/2 h-2 rounded-full opacity-40 cursor-pointer hover:opacity-80" style="left:${l}%; width:${Math.max(1.5, r - l)}%; background:${lane.colorVar}"></div>`;
+            }).join('')}
+            ${lane.milestones.map((m, idx) => {
+              const left = clamp(pctPos(m.dateObj, start, end), 2, 96), above = idx % 2 === 0, isSel = state.selectedId === m.ev.id;
+              return `
+                <div data-drag="milestone" onpointerdown="startMilestoneDrag(event, '${m.ev.id}', ${m.msIdx})"
+                     title="Drag left/right to reschedule ${m.label} (${m.date})"
+                     class="drag-handle absolute top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 cursor-grab active:cursor-grabbing group" style="left:${left}%">
+                  <div class="w-3.5 h-3.5 diamond border-2 border-[var(--background)] shadow-sm transition-transform group-hover:scale-125 ${isSel ? 'ring-2 ring-[var(--primary)]' : ''}" style="background:${lane.colorVar}"></div>
+                  <div class="absolute left-1/2 -translate-x-1/2 ${above ? 'bottom-4' : 'top-4'} px-2 py-0.5 rounded-md border ${isSel ? 'border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]' : 'border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]'} shadow-sm whitespace-nowrap text-xs">
+                    <span class="font-semibold">${m.label}</span>
+                    <span class="font-mono opacity-75 ml-1">${m.date.slice(5)}</span>
+                  </div>
+                </div>`;
+            }).join('') || `<div class="text-xs text-[var(--muted-foreground)] text-center pt-6">No milestones in this window</div>`}
+          </div>
+        </div>`).join('');
+
+      const feedCards = allMilestones.map(m => {
+        const daysLeft = daysBetween(TODAY, m.dateObj), isSel = state.selectedId === m.ev.id;
+        return `<div onclick="selectEvent('${m.ev.id}')" class="p-2.5 rounded-lg border cursor-pointer flex items-center justify-between gap-2 ${isSel ? 'border-[var(--primary)] bg-[var(--content)]' : 'border-[var(--card-border)] bg-[var(--card)] hover:border-[var(--primary)]'}"><div class="flex items-center gap-2.5 min-w-0"><span class="w-2.5 h-2.5 diamond shrink-0" style="background:${m.color}"></span><div class="min-w-0"><div class="text-xs font-semibold truncate">${m.label} <span class="font-normal text-[var(--muted-foreground)]">— ${eventDisplayTitle(m.ev)}</span></div><div class="text-xs font-mono text-[var(--muted-foreground)]">${m.date} · ${m.laneLabel}</div></div></div><span class="text-xs font-mono px-2 py-0.5 rounded bg-[var(--content)] border border-[var(--card-border)] shrink-0">${daysLeft >= 0 ? 'in ' + daysLeft + 'd' : Math.abs(daysLeft) + 'd ago'}</span></div>`;
+      }).join('');
+
+      return `<div class="space-y-4"><div class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden"><div class="overflow-x-auto"><div class="min-w-[680px]"><div class="grid grid-cols-12 border-b border-[var(--border)] bg-[var(--content)]"><div class="col-span-3 sm:col-span-2 p-2.5 text-xs font-semibold text-[var(--muted-foreground)] border-r border-[var(--card-border)]">Roadmap Lane</div><div class="col-span-9 sm:col-span-10 relative h-9">${ticks.map(t => `<div class="absolute top-0 bottom-0 border-l ${t.isYear ? 'border-[var(--border)] font-semibold text-[var(--foreground)]' : 'border-[var(--card-border)] text-[var(--muted-foreground)]'} pl-1.5 flex items-center text-xs font-mono" style="left:${t.pct}%">${t.label}</div>`).join('')}${showToday ? `<div class="absolute top-0 bottom-0 w-0.5 bg-[var(--error)] z-10" style="left:${todayPct}%"><span class="absolute -top-0.5 left-1 text-xs font-mono font-semibold text-[var(--error)]">Today</span></div>` : ''}</div></div>${tracks}</div></div><div class="px-3 py-2 bg-[var(--content)] border-t border-[var(--card-border)] text-xs text-[var(--muted-foreground)]">↔ <strong>Interactive:</strong> Drag any <strong>◆ Milestone</strong> diamond left or right along its lane to reschedule immediately.</div></div><div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-2"><h2 class="text-xs font-semibold">🧭 Chronological Milestone List (${allMilestones.length} in current window)</h2><div class="grid grid-cols-1 md:grid-cols-2 gap-2">${feedCards || `<div class="text-xs text-[var(--muted-foreground)] py-3">No milestones in this window.</div>`}</div></div></div>`;
+    }
+
+    function buildCalendarHTML() {
+      const year = state.calYear, month = state.calMonth, firstDay = new Date(year, month, 1), lastDay = new Date(year, month + 1, 0), startDow = firstDay.getDay(), daysInMonth = lastDay.getDate(), events = filteredEvents();
+      const cells = [];
+      for (let i = 0; i < startDow; i++) cells.push(null);
+      for (let d = 1; d <= daysInMonth; d++) cells.push(new Date(year, month, d));
+      while (cells.length % 7 !== 0) cells.push(null);
+      const dayHeaders = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d => `<div class="p-2 text-xs font-semibold text-center text-[var(--muted-foreground)] border-b border-r last:border-r-0 border-[var(--card-border)] bg-[var(--content)]">${d}</div>`).join('');
+      const gridCells = cells.map(dateObj => {
+        if (!dateObj) return `<div class="min-h-[92px] p-1.5 border-b border-r border-[var(--card-border)] bg-[var(--content)] opacity-40"></div>`;
+        const iso = formatDate(dateObj), isToday = iso === formatDate(TODAY), dayItems = [];
+        events.forEach(ev => {
+          const color = eventColor(ev), noticeDateStr = ev.noticeDays > 0 ? formatDate(addDays(parseDate(ev.end), -ev.noticeDays)) : '';
+          const fullTitle = eventDisplayTitle(ev);
+          if (ev.end === iso) dayItems.push({ evId: ev.id, label: `DUE: ${fullTitle}`, bg: color, fg: 'var(--primary-foreground)' });
+          else if (noticeDateStr === iso) dayItems.push({ evId: ev.id, label: `⚠ Notice: ${fullTitle}`, bg: 'var(--warning)', fg: 'var(--primary-foreground)' });
+          (ev.milestones || []).forEach(m => { if (m.date === iso && m.date !== ev.end) dayItems.push({ evId: ev.id, label: `◆ ${m.label}`, bg: color, fg: 'var(--primary-foreground)' }); });
+        });
+        if (state.showHolidays) CARDS.forEach(c => { if (iso >= c.date && iso <= c.end) dayItems.push({ evId: null, label: `${c.icon} ${c.title}`, bg: 'var(--content)', fg: 'var(--foreground)', border: true }); });
+        const activeSpans = events.filter(ev => iso >= ev.start && iso <= ev.end);
+        return `<div class="min-h-[96px] p-1.5 border-b border-r border-[var(--card-border)] flex flex-col gap-1 ${isToday ? 'ring-2 ring-inset ring-[var(--error)] bg-[var(--content)]' : 'bg-[var(--card)]'}"><div class="flex items-center justify-between"><span class="text-xs font-mono ${isToday ? 'px-1.5 py-0.5 rounded bg-[var(--error)] text-[var(--primary-foreground)] font-semibold' : 'text-[var(--muted-foreground)]'}">${dateObj.getDate()}</span><div class="flex items-center gap-0.5">${activeSpans.slice(0,5).map(s => `<span class="w-1.5 h-1.5 rounded-full opacity-70" style="background:${eventColor(s)}"></span>`).join('')}</div></div><div class="space-y-1">${dayItems.map(item => `<div ${item.evId ? `onclick="selectEvent('${item.evId}')"` : ''} title="${item.label}" class="px-1.5 py-0.5 rounded text-xs truncate ${item.evId ? 'cursor-pointer hover:opacity-90' : ''} ${item.border ? 'border border-[var(--border)]' : ''}" style="background:${item.bg}; color:${item.fg}">${item.label}</div>`).join('')}</div></div>`;
+      }).join('');
+      return `<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden"><div class="overflow-x-auto"><div class="min-w-[640px]"><div class="grid grid-cols-7">${dayHeaders}</div><div class="grid grid-cols-7">${gridCells}</div></div></div><div class="px-3 py-2 bg-[var(--content)] border-t border-[var(--card-border)] flex flex-wrap items-center gap-4 text-xs text-[var(--muted-foreground)]"><span>Dots = ongoing spans</span><span>◆ = Milestone</span><span>⚠ = Notice opens</span><span>DUE = Hard deadline</span></div></div>`;
+    }
+
+    function buildRadarHTML() {
+      const events = filteredEvents().map(ev => ({ ev, status: getStatus(ev) })).filter(x => x.status.daysLeft >= -14).sort((a, b) => a.status.daysLeft - b.status.daysLeft);
+      const buckets = [
+        { title: 'Action / Prepare (≤ 90 Days)', items: events.filter(x => x.status.daysLeft <= 90), accent: 'var(--warning)' },
+        { title: 'This Year (91–365 Days)', items: events.filter(x => x.status.daysLeft > 90 && x.status.daysLeft <= 365), accent: 'var(--chart-1)' },
+        { title: 'Multi-Year Horizon (2–5+ Years)', items: events.filter(x => x.status.daysLeft > 365), accent: 'var(--chart-3)' }
+      ];
+      const cardsHTML = buckets.map(b => `<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-2.5"><div class="flex items-center justify-between pb-2 border-b border-[var(--card-border)]"><h2 class="text-xs font-semibold flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full" style="background:${b.accent}"></span>${b.title}</h2><span class="text-xs font-mono text-[var(--muted-foreground)]">${b.items.length}</span></div><div class="space-y-2 max-h-[420px] overflow-y-auto pr-1">${b.items.map(({ ev, status }) => { const color = eventColor(ev), isSel = state.selectedId === ev.id; return `<div onclick="selectEvent('${ev.id}')" class="p-2.5 rounded-lg border cursor-pointer ${isSel ? 'border-[var(--primary)] bg-[var(--content)]' : 'border-[var(--card-border)] bg-[var(--background)] hover:border-[var(--primary)]'}"><div class="flex items-start justify-between gap-2"><div class="text-xs font-semibold">${eventDisplayTitle(ev)}</div><span class="px-1.5 py-0.5 rounded text-xs font-mono shrink-0" style="background:${status.color}; color: var(--primary-foreground)">${status.daysLeft}d</span></div><div class="flex flex-wrap items-center gap-2 mt-1.5 text-xs text-[var(--muted-foreground)]"><span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full" style="background:${color}"></span>${ev.groupId ? getGroup(ev.groupId).name : CATEGORIES[ev.category].label}</span><span class="font-mono">Due ${ev.end}</span></div></div>`; }).join('') || `<div class="text-xs text-[var(--muted-foreground)] py-3 text-center">No items</div>`}</div></div>`).join('');
+      const holidayDeck = state.showHolidays ? `<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-2.5"><h2 class="text-xs font-semibold">🎂 Upcoming Birthdays & Holiday Event Cards</h2><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">${CARDS.map(c => `<div class="p-2.5 rounded-lg border border-[var(--card-border)] bg-[var(--content)] flex items-start gap-2"><span class="text-base leading-none">${c.icon}</span><div class="min-w-0"><div class="text-xs font-semibold truncate">${c.title}</div><div class="text-xs font-mono text-[var(--muted-foreground)]">${c.date}</div><div class="text-xs text-[var(--muted-foreground)] mt-0.5">${c.note}</div></div></div>`).join('')}</div></div>` : '';
+      return `<div class="space-y-4"><div class="grid grid-cols-1 lg:grid-cols-3 gap-4">${cardsHTML}</div>${holidayDeck}</div>`;
+    }
+
+    function buildInspectorHTML(ev) {
+      if (!ev) return '<div class="text-xs text-[var(--muted-foreground)]">Select an event to view details.</div>';
+      const color = eventColor(ev), status = getStatus(ev);
+      const badgeLabel = ev.groupId ? `📋 ${getGroup(ev.groupId).name}` : CATEGORIES[ev.category].label;
+      const noticeDate = ev.noticeDays > 0 ? formatDate(addDays(parseDate(ev.end), -ev.noticeDays)) : 'None';
+      return `
+        <div class="space-y-3">
+          <div class="pb-2.5 border-b border-[var(--card-border)] flex items-start justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-2 py-0.5 rounded text-xs font-medium" style="background:${color}; color: var(--primary-foreground)">${badgeLabel}</span>
+                <span class="px-2 py-0.5 rounded text-xs font-mono" style="background:${status.color}; color: var(--primary-foreground)">${status.label} (${status.daysLeft}d)</span>
+                <span class="px-2 py-0.5 rounded text-xs font-mono bg-[var(--content)] border border-[var(--card-border)]">Progress: ${ev.progress}%</span>
+              </div>
+              <h3 class="text-sm font-semibold mt-1.5">${eventDisplayTitle(ev)}</h3>
+            </div>
+            <button onclick="openEditModal('${ev.id}')" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-medium cursor-pointer hover:border-[var(--primary)] shrink-0">✎ Edit</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+            <div class="p-2 rounded-lg bg-[var(--content)] border border-[var(--card-border)]"><div class="text-[var(--muted-foreground)]">Duration / Term</div><div class="font-mono font-medium mt-0.5">${ev.start} → ${ev.end}</div></div>
+            <div class="p-2 rounded-lg bg-[var(--content)] border border-[var(--card-border)] flex items-center justify-between gap-2">
+              <div>
+                <div class="text-[var(--muted-foreground)]">Notice Window (${ev.noticeDays}d)</div>
+                <div class="font-mono font-medium mt-0.5">${ev.noticeDays > 0 ? 'Starts ' + noticeDate : 'None'}</div>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button onclick="nudgeNotice('${ev.id}', -7)" class="px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] cursor-pointer hover:border-[var(--primary)]">-7d</button>
+                <button onclick="nudgeNotice('${ev.id}', 7)" class="px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] cursor-pointer hover:border-[var(--primary)]">+7d</button>
+              </div>
+            </div>
+          </div>
+          ${(ev.milestones && ev.milestones.length) ? `<div class="flex flex-wrap items-center gap-1.5 text-xs"><span class="text-[var(--muted-foreground)] font-medium">Milestones (draggable on chart):</span>${ev.milestones.map(m => `<span class="px-2 py-0.5 rounded bg-[var(--content)] border border-[var(--card-border)] font-mono">◆ ${m.label} (${m.date})</span>`).join('')}</div>` : ''}
+          <div class="text-xs text-[var(--muted-foreground)] bg-[var(--content)] p-2.5 rounded-lg border border-[var(--card-border)]"><strong class="text-[var(--foreground)]">Recurrence:</strong> ${ev.recurrence}<br/><span class="mt-1 inline-block">${ev.notes || '—'}</span></div>
+          <div class="space-y-1.5"><div class="text-xs font-semibold">Prep & Renewal Checklist</div>${(ev.checklist || []).map((item, idx) => `<label class="flex items-center gap-2 text-xs p-1.5 rounded hover:bg-[var(--content)] cursor-pointer"><input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleCheck('${ev.id}', ${idx})" class="accent-[var(--primary)]" /><span class="${item.done ? 'line-through text-[var(--muted-foreground)]' : ''}">${item.text}</span></label>`).join('') || '<div class="text-xs text-[var(--muted-foreground)]">No checklist items yet.</div>'}</div>
+          <div class="p-2.5 rounded-lg border border-[var(--border)] bg-[var(--content)] space-y-1.5"><div class="flex items-center justify-between text-xs"><span class="font-semibold">📄 Paperless-ngx Sync Link</span><span class="font-mono text-[var(--muted-foreground)]">${ev.paperless.docId ? 'Doc #' + ev.paperless.docId : 'Not linked yet'}</span></div><div class="text-xs text-[var(--muted-foreground)]">Doc Type: <span class="font-mono text-[var(--foreground)]">${ev.paperless.docType}</span></div><div class="flex flex-wrap gap-1">${ev.paperless.tags.map(t => `<span class="px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--card-border)] text-xs font-mono">${t}</span>`).join('')}</div></div>
+        </div>`;
+    }
+
+    // --- DATA ENTRY MODAL ---
+    function syncModalUI() {
+      const isCard = formState.kind === 'card';
+      document.getElementById('kind-schedule').className = !isCard ? 'py-1.5 rounded-md text-xs font-semibold cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)]' : 'py-1.5 rounded-md text-xs font-medium cursor-pointer text-[var(--muted-foreground)]';
+      document.getElementById('kind-card').className = isCard ? 'py-1.5 rounded-md text-xs font-semibold cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)]' : 'py-1.5 rounded-md text-xs font-medium cursor-pointer text-[var(--muted-foreground)]';
+      document.getElementById('card-fields').classList.toggle('hidden', !isCard);
+      document.getElementById('schedule-fields').classList.toggle('hidden', isCard);
+
+      document.getElementById('f-category-grid').innerHTML = Object.values(CATEGORIES).map(cat => {
+        const active = formState.category === cat.id;
+        return `<button type="button" onclick="setFormCategory('${cat.id}')" class="p-2 rounded-lg border text-left text-xs flex items-center justify-between cursor-pointer ${active ? 'border-[var(--primary)] bg-[var(--content)] font-semibold' : 'border-[var(--card-border)] bg-[var(--background)] text-[var(--muted-foreground)]'}"><span class="inline-flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full" style="background:${cat.colorVar}"></span>${cat.label}</span><span class="font-mono opacity-75">${cat.tag}</span></button>`;
+      }).join('');
+
+      const isSub = formState.category === 'submission';
+      document.getElementById('f-subgroup-wrap').classList.toggle('hidden', !isSub);
+      const sgSel = document.getElementById('f-subgroup');
+      sgSel.innerHTML = ANNUAL_GROUPS.map(g => `<option value="${g.id}" ${formState.groupId === g.id ? 'selected' : ''}>${g.name} (${g.visible ? 'Shown' : 'Hidden'})</option>`).join('');
+
+      const isPoint = formState.dateMode === 'point';
+      document.getElementById('date-mode-span').className = !isPoint ? 'px-2.5 py-1 font-semibold cursor-pointer border-r border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)]' : 'px-2.5 py-1 font-medium cursor-pointer border-r border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]';
+      document.getElementById('date-mode-point').className = isPoint ? 'px-2.5 py-1 font-semibold cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)]' : 'px-2.5 py-1 font-medium cursor-pointer bg-[var(--card)] text-[var(--foreground)]';
+      document.getElementById('start-date-wrap').classList.toggle('hidden', isPoint);
+
+      const endVal = document.getElementById('f-end').value;
+      const noticeDays = parseInt(document.getElementById('f-notice').value || '0', 10);
+      document.getElementById('notice-preview').textContent = (endVal && noticeDays > 0) ? `⚠ Action Window opens: ${formatDate(addDays(parseDate(endVal), -noticeDays))}` : 'No advance notice window';
+
+      document.getElementById('milestones-list').innerHTML = formState.milestones.map((m, idx) => `<div class="flex items-center gap-2"><input type="date" value="${m.date}" onchange="formState.milestones[${idx}].date=this.value" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-xs font-mono" /><input type="text" value="${m.label}" placeholder="Milestone label" onchange="formState.milestones[${idx}].label=this.value" class="flex-1 px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-xs" /><button type="button" onclick="formState.milestones.splice(${idx},1);syncModalUI()" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-xs cursor-pointer">✕</button></div>`).join('') || '<div class="text-xs text-[var(--muted-foreground)]">Optional — click "+ Add Milestone".</div>';
+      document.getElementById('checklist-list').innerHTML = formState.checklist.map((c, idx) => `<div class="flex items-center gap-2"><input type="text" value="${c.text}" placeholder="Checklist step..." onchange="formState.checklist[${idx}].text=this.value" class="flex-1 px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-xs" /><button type="button" onclick="formState.checklist.splice(${idx},1);syncModalUI()" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-xs cursor-pointer">✕</button></div>`).join('') || '<div class="text-xs text-[var(--muted-foreground)]">Optional — add reusable prep steps.</div>';
+
+      const catObj = CATEGORIES[formState.category], startVal = isPoint ? endVal : (document.getElementById('f-start').value || endVal);
+      const grpTag = isSub && getGroup(formState.groupId) ? `, <strong>${getGroup(formState.groupId).tagSlug}</strong>` : '';
+      document.getElementById('plx-preview').innerHTML = `Tags: <strong>233-sync</strong>, <strong>${catObj.tag}</strong>${grpTag}, <strong>status:active</strong><br/>Custom Fields: contract_start=${startVal || '—'} · contract_end=${endVal || '—'} · notice_days=${noticeDays} · recurrence=${document.getElementById('f-recurrence').value}`;
+    }
+
+    window.setFormCategory = id => { formState.category = id; syncModalUI(); };
+
+    function openModal(ev = null) {
+      document.getElementById('entry-modal').classList.remove('hidden');
+      document.getElementById('modal-title').textContent = ev ? 'Edit Schedule Item' : 'Add New Schedule Item';
+      document.getElementById('f-id').value = ev ? ev.id : '';
+      formState.kind = 'schedule';
+      if (ev) {
+        formState.category = ev.category;
+        formState.groupId = ev.groupId || 'grp-1';
+        formState.dateMode = ev.start === ev.end ? 'point' : 'span';
+        document.getElementById('f-title').value = ev.title;
+        document.getElementById('f-start').value = ev.start;
+        document.getElementById('f-end').value = ev.end;
+        document.getElementById('f-notice').value = ev.noticeDays || 0;
+        document.getElementById('f-recurrence').value = ev.recurrence || 'Annual';
+        document.getElementById('f-progress').value = ev.progress || 0;
+        document.getElementById('f-progress-val').textContent = (ev.progress || 0) + '%';
+        document.getElementById('f-notes').value = ev.notes || '';
+        document.getElementById('f-doc-type').value = ev.paperless?.docType || 'Annual Submission Doc';
+        document.getElementById('f-doc-id').value = ev.paperless?.docId || '';
+        formState.milestones = (ev.milestones || []).map(m => ({ ...m }));
+        formState.checklist = (ev.checklist || []).map(c => ({ ...c }));
+      } else {
+        applyPreset('submission');
+      }
+      syncModalUI();
+    }
+
+    window.openEditModal = id => { const ev = EVENTS.find(e => e.id === id); if (ev) openModal(ev); };
+
+    function applyPreset(name) {
+      document.getElementById('f-id').value = '';
+      if (name === 'card') {
+        formState.kind = 'card';
+        document.getElementById('f-title').value = 'Summer Family Birthday';
+        document.getElementById('f-card-icon').value = '🎂';
+        document.getElementById('f-card-start').value = '2027-07-10';
+        document.getElementById('f-card-end').value = '2027-07-10';
+        document.getElementById('f-card-note').value = 'Book dinner restaurant 1 week early.';
+        syncModalUI();
+        return;
+      }
+      formState.kind = 'schedule';
+      const presets = {
+        submission: { title: 'Soil Survey Form (土壌調査票)', cat: 'submission', grp: 'grp-1', mode: 'span', start: '2027-09-01', end: '2027-10-15', notice: 14, rec: 'Annual (5Y Plan-Ahead)', docType: 'Annual Submission Doc', milestones: [{ date: '2027-10-15', label: 'Submit' }], checklist: [{ text: 'Collect soil samples & fill form', done: false }], notes: 'Auto-plots across 2026–2030 inside the selected Annual Doc Plot Group.' },
+        contract: { title: 'Warehouse Rental Contract (2-Year)', cat: 'contract', grp: 'grp-1', mode: 'span', start: '2027-01-01', end: '2028-12-31', notice: 60, rec: 'Every 2 Years (Auto-roll)', docType: 'Rental Contract', milestones: [{ date: '2028-11-01', label: '60d Notice Cutoff' }], checklist: [{ text: 'Review rent terms', done: false }], notes: '2-year contract term with 60-day advance notice.' },
+        license: { title: 'Vehicle Inspection (Shaken / 2-Year)', cat: 'official', grp: 'grp-1', mode: 'point', start: '2027-10-15', end: '2027-10-15', notice: 30, rec: 'Every 2 Years (Auto-roll)', docType: 'Driver License', milestones: [{ date: '2027-09-15', label: 'Inspection Window Opens' }], checklist: [{ text: 'Book garage appointment', done: false }], notes: 'Inspection allowed starting 1 month before expiry.' },
+        tax: { title: 'FY2027 Consumption Tax Filing', cat: 'official', grp: 'grp-1', mode: 'span', start: '2028-01-15', end: '2028-03-31', notice: 30, rec: 'Annual', docType: 'Tax Return', milestones: [{ date: '2028-03-31', label: 'Tax Cutoff' }], checklist: [{ text: 'Export summary from Project 211_D', done: false }], notes: 'Annual tax submission window.' },
+        project: { title: 'Project 234 — Crop Rotation App v1', cat: 'project', grp: 'grp-1', mode: 'span', start: '2027-03-01', end: '2027-08-31', notice: 14, rec: 'Project Milestone', docType: 'Project Spec', milestones: [{ date: '2027-05-15', label: 'Plot Grid Prototype' }, { date: '2027-08-31', label: 'v1 Release' }], checklist: [{ text: 'Define Plot x Crop Rotation schema', done: false }], notes: 'Sibling browser app for agricultural work logs.' }
+      };
+      const p = presets[name];
+      formState.category = p.cat;
+      formState.groupId = p.grp;
+      formState.dateMode = p.mode;
+      document.getElementById('f-title').value = p.title;
+      document.getElementById('f-start').value = p.start;
+      document.getElementById('f-end').value = p.end;
+      document.getElementById('f-notice').value = p.notice;
+      document.getElementById('f-recurrence').value = p.rec;
+      document.getElementById('f-progress').value = 0;
+      document.getElementById('f-progress-val').textContent = '0%';
+      document.getElementById('f-notes').value = p.notes;
+      document.getElementById('f-doc-type').value = p.docType;
+      document.getElementById('f-doc-id').value = '';
+      formState.milestones = p.milestones.map(m => ({ ...m }));
+      formState.checklist = p.checklist.map(c => ({ ...c }));
+      syncModalUI();
+    }
+
+    function renderViewsOnly() {
+      const main = document.getElementById('main-view'), detail = document.getElementById('detail-panel');
+      const selectedEv = EVENTS.find(e => e.id === state.selectedId) || filteredEvents()[0];
+      if (state.view === 'gantt') { main.innerHTML = buildGanttHTML(false); detail.classList.remove('hidden'); detail.innerHTML = buildInspectorHTML(selectedEv); }
+      else if (state.view === 'roadmap') { main.innerHTML = buildRoadmapHTML(); detail.classList.remove('hidden'); detail.innerHTML = buildInspectorHTML(selectedEv); }
+      else if (state.view === 'calendar') { main.innerHTML = buildCalendarHTML(); detail.classList.remove('hidden'); detail.innerHTML = buildInspectorHTML(selectedEv); }
+      else if (state.view === 'radar') { main.innerHTML = buildRadarHTML(); detail.classList.remove('hidden'); detail.innerHTML = buildInspectorHTML(selectedEv); }
+      else { detail.classList.add('hidden'); main.innerHTML = `<div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start"><div class="xl:col-span-8 min-w-0">${buildGanttHTML(true)}</div><aside class="xl:col-span-4 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4">${buildInspectorHTML(selectedEv)}</aside></div>`; }
+    }
+
+    function render() {
+      renderControls();
+      renderViewsOnly();
+    }
+
+    window.selectEvent = id => { state.selectedId = id; render(); };
+    window.toggleCheck = (evId, idx) => { const ev = EVENTS.find(e => e.id === evId); if (ev && ev.checklist[idx]) { ev.checklist[idx].done = !ev.checklist[idx].done; render(); } };
+    window.nudgeNotice = (evId, delta) => { const ev = EVENTS.find(e => e.id === evId); if (ev) { ev.noticeDays = clamp((ev.noticeDays || 0) + delta, 0, 365); render(); } };
+    window.toggleGroupVisible = grpId => { const g = getGroup(grpId); if (g) { g.visible = !g.visible; render(); } };
+    window.focusGroupInput = grpId => {
+      const el = document.getElementById('grp-input-' + grpId);
+      if (el) { el.focus(); el.select(); }
+    };
+    window.renameGroupLive = (grpId, newName) => {
+      const g = getGroup(grpId);
+      if (g) {
+        g.name = newName;
+        // Refresh chart/inspector without destroying the active input (preserves Backspace & Japanese IME!)
+        renderViewsOnly();
+      }
+    };
+    window.finalizeGroupName = (grpId, val, num) => {
+      const g = getGroup(grpId);
+      if (g) {
+        g.name = (val || '').trim() || ('Annual Group ' + num);
+        render();
+      }
+    };
+    window.toggleGroupYear = (grpId, yr) => { const g = getGroup(grpId); if (g) { if (g.activeYears.has(yr)) g.activeYears.delete(yr); else g.activeYears.add(yr); render(); } };
+    window.setGroupYears = (grpId, on) => { const g = getGroup(grpId); if (g) { g.activeYears.clear(); if (on) PLAN_YEARS.forEach(y => g.activeYears.add(y)); render(); } };
+
+    document.querySelectorAll('.view-btn').forEach(b => b.onclick = () => { state.view = b.dataset.view; render(); });
+    document.querySelectorAll('.range-btn').forEach(b => b.onclick = () => { state.range = b.dataset.range; render(); });
+    document.querySelectorAll('.anchor-btn').forEach(b => b.onclick = () => { state.anchor = b.dataset.anchor; render(); });
+    document.querySelectorAll('.submode-btn').forEach(b => b.onclick = () => { state.submissionStyle = b.dataset.submode; render(); });
+    document.getElementById('toggle-holidays').onchange = e => { state.showHolidays = e.target.checked; render(); };
+    document.getElementById('cal-prev').onclick = () => { state.calMonth--; if (state.calMonth < 0) { state.calMonth = 11; state.calYear--; } render(); };
+    document.getElementById('cal-next').onclick = () => { state.calMonth++; if (state.calMonth > 11) { state.calMonth = 0; state.calYear++; } render(); };
+    document.getElementById('cal-today').onclick = () => { state.calYear = 2026; state.calMonth = 11; render(); };
+    document.getElementById('cal-jump-mar').onclick = () => { state.calYear = 2027; state.calMonth = 2; render(); };
+
+    document.getElementById('open-add-modal').onclick = () => openModal(null);
+    document.getElementById('close-modal').onclick = () => document.getElementById('entry-modal').classList.add('hidden');
+    document.getElementById('cancel-modal').onclick = () => document.getElementById('entry-modal').classList.add('hidden');
+    document.getElementById('kind-schedule').onclick = () => { formState.kind = 'schedule'; syncModalUI(); };
+    document.getElementById('kind-card').onclick = () => { formState.kind = 'card'; syncModalUI(); };
+    document.getElementById('date-mode-span').onclick = () => { formState.dateMode = 'span'; syncModalUI(); };
+    document.getElementById('date-mode-point').onclick = () => { formState.dateMode = 'point'; syncModalUI(); };
+    document.getElementById('f-subgroup').onchange = e => { formState.groupId = e.target.value; syncModalUI(); };
+    document.querySelectorAll('.preset-btn').forEach(b => b.onclick = () => applyPreset(b.dataset.preset));
+    document.querySelectorAll('.notice-chip').forEach(b => b.onclick = () => { document.getElementById('f-notice').value = b.dataset.notice; syncModalUI(); });
+    ['f-start', 'f-end', 'f-notice', 'f-recurrence'].forEach(id => document.getElementById(id).addEventListener('input', syncModalUI));
+    document.getElementById('f-progress').addEventListener('input', e => { document.getElementById('f-progress-val').textContent = e.target.value + '%'; });
+    document.getElementById('add-milestone-row').onclick = () => { formState.milestones.push({ date: document.getElementById('f-end').value || '2027-06-01', label: '' }); syncModalUI(); };
+    document.getElementById('add-check-row').onclick = () => { formState.checklist.push({ text: '', done: false }); syncModalUI(); };
+
+    document.getElementById('entry-form').onsubmit = e => {
+      e.preventDefault();
+      const title = document.getElementById('f-title').value.trim();
+      if (!title) return;
+      if (formState.kind === 'card') {
+        const start = document.getElementById('f-card-start').value || '2027-01-01';
+        const end = document.getElementById('f-card-end').value || start;
+        CARDS.push({ id: 'card-' + Date.now(), type: document.getElementById('f-card-icon').value === '🎂' ? 'birthday' : 'holiday', title, date: start, end, icon: document.getElementById('f-card-icon').value, note: document.getElementById('f-card-note').value.trim() });
+        state.showHolidays = true;
+        document.getElementById('toggle-holidays').checked = true;
+      } else {
+        const endVal = document.getElementById('f-end').value || '2027-12-31';
+        const startVal = formState.dateMode === 'point' ? endVal : (document.getElementById('f-start').value || endVal);
+        const catObj = CATEGORIES[formState.category];
+        const editId = document.getElementById('f-id').value;
+        const recVal = document.getElementById('f-recurrence').value;
+        const chosenGroup = formState.category === 'submission' ? getGroup(formState.groupId) : null;
+
+        if (!editId && recVal === 'Annual (5Y Plan-Ahead)' && chosenGroup) {
+          const skey = 'custom-' + Date.now();
+          const startMD = startVal.slice(5), endMD = endVal.slice(5);
+          PLAN_YEARS.forEach(yr => {
+            EVENTS.push({
+              id: `${skey}-${yr}`, groupId: chosenGroup.id, seriesKey: skey, seriesTitle: title, annualYear: yr,
+              title: `${title} (${yr})`, category: 'submission',
+              start: `${yr}-${startMD}`, end: `${yr}-${endMD}`,
+              noticeDays: parseInt(document.getElementById('f-notice').value || '0', 10),
+              progress: parseInt(document.getElementById('f-progress').value || '0', 10),
+              recurrence: recVal,
+              milestones: formState.milestones.filter(m => m.date && m.label.trim()).map(m => ({ date: `${yr}-${m.date.slice(5)}`, label: `${m.label} '${String(yr).slice(2)}` })),
+              checklist: formState.checklist.filter(c => c.text.trim()).map(c => ({ ...c })),
+              notes: document.getElementById('f-notes').value.trim(),
+              paperless: { docId: null, docType: document.getElementById('f-doc-type').value, tags: ['233-sync', catObj.tag, chosenGroup.tagSlug, 'status:active'] }
+            });
+          });
+          chosenGroup.visible = true;
+          state.selectedId = `${skey}-2027`;
+        } else {
+          const existing = editId ? EVENTS.find(x => x.id === editId) : null;
+          const payload = {
+            ...(existing || {}),
+            id: editId || ('ev-' + Date.now()),
+            groupId: chosenGroup ? chosenGroup.id : undefined,
+            title, category: formState.category, start: startVal, end: endVal,
+            noticeDays: parseInt(document.getElementById('f-notice').value || '0', 10),
+            progress: parseInt(document.getElementById('f-progress').value || '0', 10),
+            recurrence: recVal,
+            milestones: formState.milestones.filter(m => m.date && m.label.trim()),
+            checklist: formState.checklist.filter(c => c.text.trim()),
+            notes: document.getElementById('f-notes').value.trim(),
+            paperless: {
+              docId: document.getElementById('f-doc-id').value ? parseInt(document.getElementById('f-doc-id').value, 10) : null,
+              docType: document.getElementById('f-doc-type').value,
+              tags: ['233-sync', catObj.tag, ...(chosenGroup ? [chosenGroup.tagSlug] : []), 'status:active']
+            }
+          };
+          const idx = EVENTS.findIndex(x => x.id === payload.id);
+          if (idx >= 0) EVENTS[idx] = payload; else EVENTS.push(payload);
+          state.selectedId = payload.id;
+        }
+        state.activeCategories.add(formState.category);
+      }
+      document.getElementById('entry-modal').classList.add('hidden');
+      render();
+    };
+
+    render();
+  </script>
+</body>
+</html>
+

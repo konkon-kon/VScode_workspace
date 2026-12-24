@@ -1,0 +1,45 @@
+[project]
+name = "receipt-ocr-system"
+version = "0.1.0"
+description = "Project D: Shared Python core, dual-mode browser UI, and FileMaker 17 Runtime bridge for receipt AI-OCR and accounting export."
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115.0",
+    "jinja2>=3.1.4",
+    "pillow>=11.0.0",
+    "pydantic>=2.10.0",
+    "pymupdf>=1.25.0",
+    "python-dotenv>=1.0.1",
+    "python-multipart>=0.0.12",
+    "rapidfuzz>=3.10.0",
+    "reportlab>=4.2.5",
+    "requests>=2.32.3",
+    "uvicorn>=0.32.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "httpx>=0.27.2",
+    "pyright>=1.1.390",
+    "pytest>=8.3.4",
+    "ruff>=0.8.4",
+]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+extend-exclude = [".venv"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.pyright]
+pythonVersion = "3.11"
+typeCheckingMode = "standard"
+include = ["core", "web", "fm_bridge"]
+exclude = [".venv", "**/__pycache__"]
+
+[tool.pytest.ini_options]
+testpaths = ["core", "web", "fm_bridge"]
+python_files = ["test_*.py"]
+addopts = "-q"

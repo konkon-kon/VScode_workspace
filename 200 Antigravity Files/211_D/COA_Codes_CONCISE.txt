@@ -1,0 +1,28 @@
+>>>>> Ignore Start <<<<< --------------------------------
+
+
+Aligning COA_Codes_FULL.txt and COA_Codes_CONCISE.txt:
+COA_Codes_FULL.txt uses Code<TAB>Name (plus indented category headings like 棚卸資産).
+COA_Codes_CONCISE.txt uses Code Name | short-tag (e.g., 2325 食料品費 | a-syoku).
+Easy unified rule: If both files follow Code<TAB>Name with an optional | short-tag at the end (and any line not starting with digits is treated as a section header/comment), one tiny parser handles both FULL and CONCISE seamlessly when you swap them!
+
+
+>>>>> Ignore End <<<<< -------------------------------------
+
+
+
+
+
+
+コード	名称 
+
+1899	事業主借
+2323	TempXXX
+2324	特別費
+2325	食料品費
+2326	医療費
+2328	雑費
+2470	消耗品費
+2500	水道光熱費
+
+

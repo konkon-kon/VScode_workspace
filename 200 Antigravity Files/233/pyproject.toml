@@ -1,0 +1,34 @@
+[project]
+name = "schedule-manager-233"
+version = "0.1.0"
+description = "Project 233: Local visual schedule, recurring contract, and annual submission manager with Day-1 Paperless-ngx fields."
+requires-python = ">=3.11"
+# Phase 1 intentionally uses Python's standard library (sqlite3 + http.server)
+# so a non-programmer can run it locally with zero package installation steps.
+dependencies = []
+
+[project.optional-dependencies]
+dev = [
+    "pyright>=1.1.390",
+    "pytest>=8.3.4",
+    "ruff>=0.8.4",
+]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+extend-exclude = [".venv", "data"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.pyright]
+pythonVersion = "3.11"
+typeCheckingMode = "standard"
+include = ["core", "web"]
+exclude = [".venv", "data", "**/__pycache__"]
+
+[tool.pytest.ini_options]
+testpaths = ["core", "web"]
+python_files = ["test_*.py"]
+addopts = "-q"

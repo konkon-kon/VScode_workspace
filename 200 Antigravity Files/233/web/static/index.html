@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>233 — Visual Schedule & Recurring Event Manager</title>
+  <link rel="stylesheet" href="/static/styles.css?v=11" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="card card-pad stack">
+      <div class="row-between">
+        <div class="row">
+          <span class="badge-233 mono">233</span>
+          <h1 class="app-title">Visual Schedule & Recurring Event Manager</h1>
+        </div>
+        <div class="row">
+          <div class="btn btn-sm" style="cursor: default;">
+            <span class="dot" style="background: var(--error);"></span>
+            <span>Today: <strong id="today-label" class="mono"></strong></span>
+          </div>
+          <a href="/api/export/ics" class="btn btn-sm" title="Download all upcoming deadlines and notice alerts as .ics">📅 Export .ics</a>
+          <a href="/api/backup/json" class="btn btn-sm" title="Download full JSON backup of SQLite data">💾 Backup</a>
+          <button id="restore-json-btn" class="btn btn-sm" title="Import / restore data from a backup .json file">📂 Restore</button>
+          <input id="restore-json-input" type="file" accept=".json,application/json" class="hidden" />
+          <button id="open-settings-modal" class="btn btn-sm" title="Configure Plot Years, Holidays & Obsidian Vault">⚙ Settings</button>
+          <button id="theme-toggle" class="btn btn-sm" title="Toggle Light / Dark theme">☀ Light</button>
+          <button id="open-add-modal" class="btn btn-primary">+ Add Item</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Annual Doc Groups & Category Filters -->
+    <section class="card card-pad stack">
+      <!-- 3 Customizable Annual Doc Plot Groups -->
+      <div class="stack">
+        <div class="row-between">
+          <div class="row">
+            <strong id="annual-groups-heading">📋 Annual Doc Plot Groups (5Y Window)</strong>
+            <div id="year-window-nav" class="row hidden" style="gap: 4px;">
+              <button type="button" id="yr-win-prev" class="btn btn-sm" title="Show earlier 5-year checkboxes">◀</button>
+              <span id="yr-win-label" class="tag-chip mono"></span>
+              <button type="button" id="yr-win-next" class="btn btn-sm" title="Show later 5-year checkboxes (beyond 2030)">▶</button>
+            </div>
+          </div>
+          <div class="row">
+            <span class="muted">Style:</span>
+            <div class="seg-group">
+              <button data-submode="gantt" class="seg-btn submode-btn">Gantt Lane</button>
+              <button data-submode="rail" class="seg-btn submode-btn">Holiday-Style Pin Rail</button>
+            </div>
+          </div>
+        </div>
+        <div id="annual-groups-panel" class="stack"></div>
+      </div>
+
+      <!-- Category Pills -->
+      <div id="category-filters" class="row divider-top"></div>
+    </section>
+
+    <!-- Main Workspace Controls: 5 View Tabs + Zoom/Range Bar (Directly Above the Chart!) -->
+    <section class="card card-pad stack">
+      <!-- 5 View Tabs -->
+      <div id="view-tabs" class="row">
+        <button data-view="gantt" class="btn view-btn">📊 Gantt Chart</button>
+        <button data-view="roadmap" class="btn view-btn">🧭 Milestone Timeline / Roadmap</button>
+        <button data-view="calendar" class="btn view-btn">📅 Calendar View</button>
+        <button data-view="radar" class="btn view-btn">🎯 Upcoming Radar</button>
+        <button data-view="split" class="btn view-btn">🧩 Split View (Gantt + Inspector)</button>
+      </div>
+
+      <div class="row-between divider-top">
+        <!-- Timeline Range & Anchor -->
+        <div id="timeline-controls" class="row">
+          <div class="row">
+            <span class="muted"><strong>Range:</strong></span>
+            <div class="seg-group">
+              <button data-range="6m" class="seg-btn range-btn">6M</button>
+              <button data-range="12m" class="seg-btn range-btn">12M</button>
+              <button data-range="2y" class="seg-btn range-btn">2Y</button>
+              <button data-range="5y" class="seg-btn range-btn">5Y</button>
+              <button data-range="10y" class="seg-btn range-btn">10Y</button>
+              <button data-range="all" class="seg-btn range-btn">All</button>
+            </div>
+          </div>
+          <div class="row">
+            <span class="muted"><strong>Start From:</strong></span>
+            <div class="seg-group">
+              <button data-anchor="rolling" class="seg-btn anchor-btn">Current Time</button>
+              <button data-anchor="calendar" class="seg-btn anchor-btn">Jan–Dec</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Calendar Controls -->
+        <div id="calendar-controls" class="row hidden">
+          <button id="cal-prev" class="btn btn-sm">◀ Prev</button>
+          <strong id="cal-month-label" class="mono" style="min-width: 120px; text-align: center;"></strong>
+          <button id="cal-next" class="btn btn-sm">Next ▶</button>
+          <button id="cal-today" class="btn btn-sm">Today</button>
+          <button id="cal-jump-mar" class="btn btn-sm">Jump: Mar 2027</button>
+        </div>
+
+        <div class="row">
+          <label class="row" style="cursor: pointer; user-select: none;">
+            <input type="checkbox" id="toggle-holidays" checked />
+            <span class="muted">Holiday & Birthday Cards</span>
+          </label>
+          <button type="button" id="manage-holidays-btn" class="btn btn-sm" title="Add or edit Holidays & Birthdays">⚙ Manage</button>
+          <span id="window-readout" class="tag-chip mono muted"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Viewport -->
+    <main id="main-view"></main>
+
+    <!-- Bottom Inspector (hidden in Split View) -->
+    <section id="detail-panel" class="card card-pad hidden"></section>
+
+    <!-- Renewal History Log (shown when renewals exist) -->
+    <section id="history-panel" class="card card-pad hidden"></section>
+
+    <!-- Collapsible View Tips Footer (moved out of the way; collapsed by default) -->
+    <details class="view-banner">
+      <summary style="cursor: pointer; user-select: none; font-weight: 600;">ℹ View Tips, Interactive Controls & App Info (click to show)</summary>
+      <div id="view-banner" style="margin-top: 6px;"></div>
+      <div class="muted" style="margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--card-border);">
+        Click any Annual Doc Group box or ✎ to rename · Use <strong>+ Doc</strong> on any group row to add a new multi-year submission · Click the far-left title of any Gantt row to Edit · Changes auto-save to SQLite.<br />
+        Local SQLite browser app · 5 views · 3 customizable Annual Doc Groups (extendable beyond 2030) · Day-1 Paperless-ngx ready
+      </div>
+    </details>
+  </div>
+
+  <!-- Floating Drag HUD & Save Toast -->
+  <div id="drag-hud" class="drag-hud mono hidden"></div>
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- ADD / EDIT ITEM MODAL -->
+  <div id="entry-modal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-head row-between">
+        <div>
+          <strong id="modal-title" style="font-size: 14px;">Add New Schedule Item</strong>
+          <div class="muted" style="font-size: 12px;">Use a 1-click template or enter dates, notice window, milestones, and Paperless-ngx fields.</div>
+        </div>
+        <button id="close-modal" class="btn btn-sm">✕ Close</button>
+      </div>
+
+      <form id="entry-form" class="modal-body" novalidate>
+        <input type="hidden" id="f-id" value="" />
+
+        <div>
+          <div class="muted" style="margin-bottom: 6px;">Quick Templates (1-click fill):</div>
+          <div class="row">
+            <button type="button" data-preset="submission" class="btn btn-sm preset-btn">📋 Annual Doc (5Y)</button>
+            <button type="button" data-preset="contract" class="btn btn-sm preset-btn">🏢 Rental Contract (2Y)</button>
+            <button type="button" data-preset="license" class="btn btn-sm preset-btn">🪪 Driver's License (5Y)</button>
+            <button type="button" data-preset="tax" class="btn btn-sm preset-btn">📑 Tax Return</button>
+            <button type="button" data-preset="project" class="btn btn-sm preset-btn">🎯 Project Goal</button>
+            <button type="button" data-preset="card" class="btn btn-sm preset-btn">🎂 Holiday / Birthday</button>
+          </div>
+        </div>
+
+        <div class="grid-2 panel-box" style="padding: 4px;">
+          <button type="button" id="kind-schedule" class="btn" style="justify-content: center;">📅 Schedule / Contract / Submission</button>
+          <button type="button" id="kind-card" class="btn" style="justify-content: center;">🎂 Holiday / Birthday Card</button>
+        </div>
+
+        <div>
+          <label class="field-label" for="f-title">Title *</label>
+          <input id="f-title" class="input-ctrl" type="text" required placeholder="e.g., Soil Survey Form, Office Lease Renewal..." />
+          <label id="f-series-scope-wrap" class="row hidden" style="margin-top: 6px; cursor: pointer; user-select: none;">
+            <input type="checkbox" id="f-apply-series" checked />
+            <span class="muted">Apply title, group, month/day dates, notice window & notes to <strong>all years</strong> in this annual series</span>
+          </label>
+        </div>
+
+        <!-- Card-only Fields -->
+        <div id="card-fields" class="stack hidden">
+          <div class="grid-3">
+            <div>
+              <label class="field-label" for="f-card-icon">Icon</label>
+              <select id="f-card-icon" class="input-ctrl">
+                <option value="🎂">🎂 Birthday</option>
+                <option value="🎉">🎉 Celebration</option>
+                <option value="🎍">🎍 New Year / Holiday</option>
+                <option value="🎏">🎏 Golden Week / Seasonal</option>
+                <option value="🏮">🏮 Obon / Festival</option>
+                <option value="🗓️">🗓️ Important Date</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="f-card-start">Start Date</label>
+              <input id="f-card-start" class="input-ctrl mono" type="date" />
+            </div>
+            <div>
+              <label class="field-label" for="f-card-end">End Date (optional)</label>
+              <input id="f-card-end" class="input-ctrl mono" type="date" />
+            </div>
+          </div>
+          <div>
+            <label class="field-label" for="f-card-note">Note</label>
+            <input id="f-card-note" class="input-ctrl" type="text" placeholder="e.g., Banks closed, send gift 3 days ahead..." />
+          </div>
+        </div>
+
+        <!-- Schedule Fields -->
+        <div id="schedule-fields" class="stack">
+          <div>
+            <span class="field-label">Category</span>
+            <div id="f-category-grid" class="grid-2"></div>
+          </div>
+
+          <div id="f-subgroup-wrap">
+            <label class="field-label" for="f-subgroup">Annual Doc Plot Group</label>
+            <select id="f-subgroup" class="input-ctrl"></select>
+          </div>
+
+          <div class="panel-box stack">
+            <div class="row-between">
+              <strong>📆 Dates & Notice Window</strong>
+              <div class="seg-group">
+                <button type="button" id="date-mode-span" class="seg-btn">Duration (Start → End)</button>
+                <button type="button" id="date-mode-point" class="seg-btn">Single Deadline</button>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div id="start-date-wrap">
+                <label class="field-label muted" for="f-start">Start Date</label>
+                <input id="f-start" class="input-ctrl mono" type="date" />
+              </div>
+              <div>
+                <label class="field-label muted" for="f-end">End / Hard Deadline Date *</label>
+                <input id="f-end" class="input-ctrl mono" type="date" />
+              </div>
+            </div>
+
+            <div class="stack" style="gap: 6px;">
+              <div class="row-between">
+                <span class="muted">Notice / Action Window (days before deadline)</span>
+                <span id="notice-preview" class="tag-chip mono"></span>
+              </div>
+              <div class="row">
+                <button type="button" data-notice="0" class="btn btn-sm notice-chip">None</button>
+                <button type="button" data-notice="14" class="btn btn-sm notice-chip">14d</button>
+                <button type="button" data-notice="30" class="btn btn-sm notice-chip">30d</button>
+                <button type="button" data-notice="60" class="btn btn-sm notice-chip">60d</button>
+                <button type="button" data-notice="90" class="btn btn-sm notice-chip">90d</button>
+                <button type="button" data-notice="180" class="btn btn-sm notice-chip" title="6 months — ideal for Passports">180d (6m)</button>
+                <input id="f-notice" type="number" min="0" max="365" value="30" class="input-ctrl mono" style="width: 78px;" />
+                <span class="muted">days</span>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div>
+                <label class="field-label muted" for="f-recurrence">Recurrence Rule</label>
+                <select id="f-recurrence" class="input-ctrl">
+                  <option value="Annual (5Y Plan-Ahead)">Annual (Auto-plot 2026–2030)</option>
+                  <option value="One-Time (Temporary)">One-Time (No repeat)</option>
+                  <option value="Monthly">Monthly</option>
+                  <option value="Annual">Annual (Every 1 Year)</option>
+                  <option value="Every 2 Years (Auto-roll)">Every 2 Years</option>
+                  <option value="Every 3 Years">Every 3 Years</option>
+                  <option value="Every 5 Years (Birthday Window)">Every 5 Years (Birthday-anchored)</option>
+                  <option value="Every 10 Years">Every 10 Years (e.g., Passport)</option>
+                  <option value="Project Milestone">Project Milestone</option>
+                </select>
+              </div>
+              <div>
+                <div class="row-between">
+                  <span class="muted">Progress</span>
+                  <strong id="f-progress-val" class="mono">0%</strong>
+                </div>
+                <input id="f-progress" type="range" min="0" max="100" step="1" value="0" style="width: 100%; margin-top: 8px;" />
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-box stack">
+            <div class="row-between">
+              <strong>◆ Milestones (draggable on Gantt & Roadmap)</strong>
+              <button type="button" id="add-milestone-row" class="btn btn-sm">+ Add Milestone</button>
+            </div>
+            <div id="milestones-list" class="stack"></div>
+          </div>
+
+          <div class="panel-box stack">
+            <div class="row-between">
+              <strong>☑ Prep & Renewal Checklist</strong>
+              <button type="button" id="add-check-row" class="btn btn-sm">+ Add Step</button>
+            </div>
+            <div id="checklist-list" class="stack"></div>
+          </div>
+
+          <div>
+            <label class="field-label" for="f-notes">Notes</label>
+            <textarea id="f-notes" rows="2" class="input-ctrl" placeholder="Submission office, renewal fee, contact, or reminders..."></textarea>
+          </div>
+
+          <div class="panel-box stack">
+            <div class="row-between">
+              <strong>📄 Paperless-ngx Sync Fields (Phase 2 Ready)</strong>
+              <span class="mono muted">Auto-mapped</span>
+            </div>
+            <div class="grid-3">
+              <div>
+                <label class="field-label muted" for="f-doc-type">Document Type</label>
+                <select id="f-doc-type" class="input-ctrl">
+                  <option value="Annual Submission Doc">Annual Submission Doc</option>
+                  <option value="Rental Contract">Rental Contract</option>
+                  <option value="Driver License">Driver License</option>
+                  <option value="Passport">Passport</option>
+                  <option value="Tax Return">Tax Return</option>
+                  <option value="Government Subsidy">Government Subsidy</option>
+                  <option value="Insurance Policy">Insurance Policy</option>
+                  <option value="Project Spec">Project Spec</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label muted" for="f-doc-id">Paperless Doc ID</label>
+                <input id="f-doc-id" type="number" class="input-ctrl mono" placeholder="e.g., 142" />
+              </div>
+              <div>
+                <label class="field-label muted" for="f-doc-url">Paperless URL (optional)</label>
+                <input id="f-doc-url" type="text" class="input-ctrl" placeholder="http://.../documents/142/" />
+              </div>
+            </div>
+            <div id="plx-preview" class="tag-chip mono muted" style="width: 100%; padding: 8px;"></div>
+          </div>
+        </div>
+
+        <div id="entry-error" class="panel-box hidden" style="border-color: var(--error); color: var(--error); font-weight: 600;"></div>
+
+        <div class="row-between" style="padding-top: 8px; border-top: 1px solid var(--card-border);">
+          <button type="button" id="modal-delete-btn" class="btn btn-danger hidden">🗑 Delete Item</button>
+          <div class="row" style="margin-left: auto;">
+            <button type="button" id="cancel-modal" class="btn">Cancel</button>
+            <button type="submit" class="btn btn-primary">Save to Database</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MARK RENEWED & AUTO-ROLL MODAL -->
+  <div id="renew-modal" class="modal-backdrop hidden">
+    <div class="modal-box sm">
+      <div class="modal-head row-between">
+        <strong>✓ Mark Renewed & Auto-Roll</strong>
+        <button id="close-renew-modal" class="btn btn-sm">✕</button>
+      </div>
+      <form id="renew-form" class="modal-body">
+        <input type="hidden" id="r-item-id" />
+        <div id="renew-summary" class="panel-box"></div>
+        <div>
+          <label class="field-label" for="r-doc-id">New Paperless-ngx Doc ID (optional)</label>
+          <input id="r-doc-id" type="number" class="input-ctrl mono" placeholder="e.g., 305" />
+        </div>
+        <div>
+          <label class="field-label" for="r-note">Renewal Note (optional)</label>
+          <input id="r-note" type="text" class="input-ctrl" placeholder="e.g., Paid ¥3,000 fee, renewed for next term" />
+        </div>
+        <div class="row" style="justify-content: flex-end;">
+          <button type="button" id="cancel-renew" class="btn">Cancel</button>
+          <button type="submit" class="btn btn-success">Confirm Renewal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL (Annual Plot Years + Portable Obsidian Vault Path) -->
+  <div id="settings-modal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width: 560px;">
+      <div class="modal-head row-between">
+        <strong>⚙ Settings — Plot Years & Obsidian Vault</strong>
+        <button id="close-settings-modal" class="btn btn-sm">✕</button>
+      </div>
+      <form id="settings-form" class="modal-body">
+        <!-- Annual Doc Plot Years Management -->
+        <div class="panel-box stack">
+          <div class="row-between">
+            <strong>📅 Annual Doc Plot Years (Extend Beyond 2030)</strong>
+            <span id="s-years-count" class="mono muted"></span>
+          </div>
+          <div id="s-years-pills" class="row" style="gap: 6px;"></div>
+          <div class="row">
+            <button type="button" id="add-next-1-yr" class="btn btn-sm btn-primary">+ Add Next Year</button>
+            <button type="button" id="add-next-5-yr" class="btn btn-sm">+ Add 5 Years</button>
+            <input id="s-custom-year" type="number" min="2020" max="2100" placeholder="e.g., 2035" class="input-ctrl mono" style="width: 105px;" />
+            <button type="button" id="add-custom-yr" class="btn btn-sm">Add Year</button>
+          </div>
+          <div class="muted" style="font-size: 11px;">
+            Adding a year automatically extends all existing annual submission series (e.g., 再生協議会) into that year. The main toolbar stays clean by showing <strong>5 years at a time</strong>.
+          </div>
+          <div class="row-between" style="padding-top: 6px; border-top: 1px solid var(--card-border);">
+            <label class="field-label" for="s-display-start" style="margin: 0;">Main Display 5-Year Window Start:</label>
+            <select id="s-display-start" class="input-ctrl mono" style="width: 165px;"></select>
+          </div>
+        </div>
+
+        <!-- Holidays & Birthdays Manager -->
+        <div id="settings-holidays-section" class="panel-box stack">
+          <div class="row-between">
+            <strong>🎂 Holidays & Birthdays Cards</strong>
+            <span id="s-cards-count" class="mono muted"></span>
+          </div>
+          <div id="s-cards-list" class="stack" style="max-height: 175px; overflow-y: auto; gap: 6px;"></div>
+          <div class="divider-top stack" style="gap: 6px;">
+            <div class="muted" style="font-weight: 600;">Quick Add Holiday / Birthday:</div>
+            <div class="row">
+              <select id="s-card-icon" class="input-ctrl" style="width: 72px;">
+                <option value="🎂">🎂</option>
+                <option value="🎉">🎉</option>
+                <option value="🎍">🎍</option>
+                <option value="🎏">🎏</option>
+                <option value="🏮">🏮</option>
+                <option value="🗓️">🗓️</option>
+              </select>
+              <input id="s-card-title" type="text" class="input-ctrl" placeholder="Title (e.g., Dad's Birthday, Obon)..." style="flex: 1; min-width: 150px;" />
+            </div>
+            <div class="row">
+              <input id="s-card-start" type="date" class="input-ctrl mono" style="width: 140px;" title="Start Date" />
+              <input id="s-card-end" type="date" class="input-ctrl mono" style="width: 140px;" title="End Date (optional)" />
+              <input id="s-card-note" type="text" class="input-ctrl" placeholder="Note (optional)" style="flex: 1; min-width: 110px;" />
+              <button type="button" id="s-add-card-btn" class="btn btn-sm btn-primary">+ Add</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Backup & Restore JSON -->
+        <div class="panel-box stack">
+          <strong>💾 Backup & Restore (.json)</strong>
+          <div class="row">
+            <a href="/api/backup/json" class="btn btn-sm">💾 Download Backup (.json)</a>
+            <button type="button" id="settings-restore-btn" class="btn btn-sm btn-primary">📂 Import / Restore from .json</button>
+          </div>
+          <div class="muted" style="font-size: 11px;">
+            Restoring replaces your current database with the chosen <code>.json</code> backup and automatically saves a safety copy (<code>data/schedule_before_restore_*.json</code>) first.
+          </div>
+        </div>
+
+        <!-- Portable Obsidian Vault Link -->
+        <div class="panel-box stack">
+          <strong>📌 Portable Obsidian Vault Link (Read-Only)</strong>
+          <div id="settings-status-box"></div>
+          <div>
+            <label class="field-label" for="s-vault-path">Custom Obsidian Vault Folder Path (optional)</label>
+            <input id="s-vault-path" type="text" class="input-ctrl mono" placeholder="Leave blank for Auto-Detect (workspace or SynologyDrive)" />
+            <div class="muted" style="font-size: 11px; margin-top: 4px;">
+              Read-only: Project 233 only reads unfinished tasks (<code>[!bug]</code>, <code>[!todo]</code>, <code>- [ ]</code>) and never modifies your Obsidian notes.
+            </div>
+          </div>
+          <div class="row">
+            <button type="button" id="reset-vault-auto" class="btn btn-sm">Reset Vault to Auto-Detect</button>
+          </div>
+        </div>
+
+        <div class="row" style="justify-content: flex-end;">
+          <button type="button" id="cancel-settings" class="btn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Settings</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/static/app.js?v=11"></script>
+</body>
+</html>

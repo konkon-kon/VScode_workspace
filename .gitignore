@@ -1,0 +1,34 @@
+# Python virtual environments & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Secrets & local environment overrides
+.env
+*.env.local
+
+# Local databases & runtime data
+*.db
+*.sqlite
+*.sqlite3
+data/
+
+# Live Synology Drive Directory Junction (versioned separately by Synology Drive)
+Obsidian Notes AI Agent project/
+Obsidian Notes_BACKUP/
+
+# Personal scratch, practice, samples, FileMaker DBs & legacy receipt archives
+タイトルなし.txt
+100 VScode Files/
+200 Antigravity Files/211_D/Archive/
+200 Antigravity Files/211_D/StoreName_Code_Alias.txt
+200 Antigravity Files/285/*.pdf
+**/references and samples/
+*.fmp12
+
+# OS / Editor metadata
+.DS_Store
+Thumbs.db

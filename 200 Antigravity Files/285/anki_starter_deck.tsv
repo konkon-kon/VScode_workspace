@@ -1,0 +1,54 @@
+In Obsidian, what is the difference between `[[Note]]` and `![[Note]]`?	`[[Note]]` creates a clickable link; `![[Note]]` embeds (displays) that note's contents inside the current page.	obsidian
+How do you display custom text `"Study Hub"` for a Wikilink to `285   00_STUDY_HUB`?	Use a pipe (`|`): `[[285   00_STUDY_HUB|Study Hub]]`.	obsidian
+In Obsidian, what does `[!info]-` do compared to `[!info]+`?	`-` starts the callout collapsed (closed); `+` starts it expanded (open).	obsidian
+What file format does Obsidian use to store notes on your computer?	Plain UTF-8 Markdown (`.md`) files inside a normal folder (Vault).	obsidian
+What is the Obsidian shortcut for Quick Switcher (jump to any note by name)?	`Ctrl + O` (Command Palette is `Ctrl + P`; New Note is `Ctrl + N`).	obsidian
+Why master Obsidian's Core Plugins before adding many Community Plugins?	Core plugins are fast, built-in, and zero-maintenance. Too many community plugins slow Obsidian down.	obsidian
+In FileMaker database design, why shouldn't a Store Name be used as a Primary Key?	Names can change, be mistyped, or duplicate. Use a permanent meaningless ID (`Get(UUID)` or serial number).	filemaker
+Can a Foreign Key (`FK`) repeat across records or be empty?	Yes to both — multiple child records share one parent's FK, and an unlinked child can be empty.	filemaker
+What should you build instead of repeating fields like `Line1`, `Line2`, `Line3`?	A child table linked by a Foreign Key (`PatternID`) displayed inside a Portal (1st Normal Form / 1NF).	filemaker
+When do you need a Join Table in a relational database?	For a many-to-many (`N:N`) relationship (e.g., many stores sharing many journal patterns).	filemaker
+What is a Self-Join in FileMaker?	A relationship linking a Table Occurrence to a second occurrence of the same source table (e.g., other receipts from the same store).	filemaker
+In FileMaker's Relationship Graph, what is the Anchor–Buoy pattern?	Put the layout's main Table Occurrence (Anchor) on the left and attach related TOs (Buoys) to the right, with no cross-links.	filemaker
+What does the Cartesian (`×`) relationship operator do in FileMaker?	Relates every record in Table A to every record in Table B (useful for pickers/global portals).	filemaker
+Which XML schema export feature was introduced in FileMaker 17?	`Tools > Save a Copy as XML` (alongside the classic Database Design Report / DDR).	filemaker
+Which export format is best for FileMaker 17 Runtime → Python integration?	UTF-8 Merge (`.mer`) or CSV files (paired with `Send Event` and `error.txt` checking).	filemaker
+In Python, what is the difference between `=` and `==`?	`=` assigns a value to a variable; `==` compares whether two values are equal.	python
+In Python, what is the difference between a `list` and a `tuple`?	A `list` (`[...]`) is mutable (changeable); a `tuple` (`(...)`) is immutable (locked/fixed).	python
+In `books = ["acBIS", "acPVT", "pxBIS"]`, what does slicing `books[0:2]` return?	`["acBIS", "acPVT"]` (starts at index 0, stops right before index 2).	python
+In a Python loop, what is the difference between `break` and `continue`?	`break` exits the whole loop; `continue` skips the rest of the current iteration and moves to the next item.	python
+What is a "guard clause" (early return) in Python?	Checking missing/invalid cases at the top of a function and returning early so the code stays flat and readable.	python
+Why does each Python project use its own `.venv` folder?	To isolate installed libraries so updating one project won't break another.	python
+How should you read a Python error traceback?	From the bottom up: read the final error message first, then the nearest line pointing to your own file.	python
+Why did `json.loads("")` fail on an empty `.sha256_index.json`?	An empty file is invalid JSON. Add a guard clause: `if not raw.strip(): return {}`.	python
+What is the difference between Spaced Practice and Massed Practice (CMU)?	Spaced Practice spreads short reviews across days/weeks for durable memory; Massed Practice (cramming) fades quickly.	ai-learning
+Why do learners mistakenly prefer cramming?	Weak metacognition: re-reading everything in one sitting creates short-term familiarity that feels like mastery.	ai-learning
+What are the 5 key pieces of a strong AI study prompt (Google AI approach)?	Role, Goal/Topic, Current Level, Output Format (e.g., diagram / 1 question at a time), and Constraints.	ai-learning
+What is the Feynman Technique for studying?	Explain a concept in simple words as if teaching a beginner, then fix the exact gaps you notice.	ai-learning
+Why is Active Recall better than re-reading AI explanations?	Trying to pull an answer from memory strengthens long-term retention far more than passive reading.	ai-learning
+『簿記原理テキスト I』における簿記の 3 つの作業は何ですか？	記録（帳簿記入）・計算（合計と残高）・整理（決算時の帳簿整理）。	boki-accounting
+「単式簿記」と「複式簿記」の違いは何ですか？	単式簿記＝現金の出入りのみ記録（家計簿型）。複式簿記＝取引を「原因」と「結果」の二面から分析して記録。	boki-accounting
+「簿記」と「会計」の違いは何ですか？ (Bookkeeping vs Accounting)	簿記＝取引を記録する技術（Bookkeeping）。会計＝その記録から経営状況を把握・報告・判断する仕組み（Accounting）。	boki-accounting
+「ゴーイング・コンサーン」と「会計期間」の関係は？	企業は永続する前提（ゴーイング・コンサーン）なので、1年などの期間（会計期間：期首〜期末）に区切って決算する。	boki-accounting
+貸借対照表等式（B/Sの基本式）と資本等式は？	貸借対照表等式：`A = L + C`（資産＝負債＋純資産）。資本等式：`C = A - L`。	boki-accounting
+「財産法」と「損益法」の計算式は？	財産法：`期末純資産 − 期首純資産`。損益法：`収益総額 − 費用総額`。複式簿記では必ず一致する！	boki-accounting
+簿記の5つの要素は何ですか？ (5 elements of bookkeeping)	資産 (A: Assets)・負債 (L: Liabilities)・純資産 (C: Capital/Equity)・費用 (E: Expenses)・収益 (R: Revenue)。	boki-accounting
+借方（左）と貸方（右）で増えるグループはそれぞれ何ですか？	借方（左/Debit）＝資産・費用。貸方（右/Credit）＝負債・純資産・収益。	boki-accounting
+複式簿記における借方と貸方の合計金額の大原則は？	必ず一致する（借方合計 ＝ 貸方合計 ／ 貸借一致の原則）。	boki-accounting
+個人の財布から事業の消耗品1,100円を買ったときの仕訳は？	借方：消耗品費 1,100 ／ 貸方：事業主借 1,100（Owner's Contribution）。	boki-accounting
+事業のお金で個人的な買い物4,000円をしたときの仕訳は？	借方：事業主貸 4,000 ／ 貸方：現金 4,000（Owner's Draw）。	boki-accounting
+仕訳帳の「元丁（もとちょう）」欄には何を書きますか？	総勘定元帳へ転記した先の口座番号・ページ数（Ledger Folio）。	boki-accounting
+仕訳で片方の勘定科目が 2 つ以上になるとき、科目の上に書く言葉は？	諸口（しょくち / Sundries）。	boki-accounting
+試算表（T/B）の 3 種類と、財務諸表の基礎になるのはどれ？	①合計試算表 ②残高試算表 ③合計残高試算表。財務諸表（B/S・P/L）の基礎になるのは「②残高試算表」。	boki-accounting
+Why is UTF-8 Merge (`.mer`) preferred over standard CSV when exporting from FileMaker 17?	`.mer` includes the header row on line 1 (with `TableName::` prefixes that Python strips automatically), while standard FileMaker CSV omits headers.	python-filemaker
+Does FileMaker's `Send Event` wait for Python to finish before running the next script step?	No — `Send Event` returns immediately. FileMaker polls `ready.txt` (with a timeout!) and checks `error.txt` when done.	python-filemaker
+What happens if you pass cURL options to `Insert from URL` inside FileMaker 17 Runtime?	FM 17 Runtime silently ignores cURL options (and JSON functions). Use plain `Insert from URL [file:.../ready.txt]` + UTF-8 `.mer`/CSV exchange instead.	python-filemaker
+Why can't `python-fmrest` or `fmrest` connect to standalone FileMaker Pro 17 or Runtime?	They wrap the FileMaker Data API, which requires FileMaker Server 17+ (or Cloud).	python-filemaker
+What is the connection limit for ODBC/JDBC on FileMaker Pro 17, and does it work in Runtime?	Max 5 local-only connections (port 2399, 64-bit driver). Does NOT exist in FileMaker 17 Runtime.	python-filemaker
+How does Project `211_D` keep 10 receipt images matched to the right FileMaker records during a Python batch?	Export each container as `<RecordID>.jpg`, return `RecordID` in every CSV row, and import with **Update matching records in found set** matching `RecordID`.	python-filemaker
+Where do most real-world workflow bottlenecks hide in growing companies?	At the **handoffs** — where one person, team, or software tool finishes its step and waits for another.	ai-realwork
+Why should an AI consulting project always start with a **Discovery phase** before coding?	To uncover the true root constraint and avoid building unnecessary isolated AI features that create new silos.	ai-realwork
+If AI cuts processing time from 4 min to 1 min per receipt on 300 receipts/month, how many hours are saved?	`(4 − 1) × 300 ÷ 60 = 15 hours saved per month`.	ai-realwork
+Why is Human-in-the-Loop + deterministic guardrails better than 100% blind AI automation?	AI handles repetitive cases fast, rules catch guesses, and humans review only exceptions — keeping accuracy near 100%.	ai-realwork
+In FileMaker, when storing `StoreID` while displaying `StoreName` via a 2-field Value List, which control keeps showing `StoreName` cleanly?	A **Pop-up Menu** (with *"Show values only from second field"* checked).	filemaker
+Do modern FileMaker native AI steps (like `Generate Response from Model`) exist in FileMaker 17 Runtime?	No — FileMaker 17 Runtime calls Python externally via UTF-8 `.mer`/CSV + `Send Event`.	filemaker
