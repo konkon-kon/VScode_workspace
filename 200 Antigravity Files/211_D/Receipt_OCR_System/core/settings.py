@@ -42,8 +42,14 @@ def load_settings(env_file: Path | None = None) -> AppSettings:
 
     coa_raw = os.getenv("COA_FILE_PATH", "../COA_Codes_FULL.txt")
     store_raw = os.getenv("STORE_ALIAS_FILE_PATH", "../StoreName_Code_Alias.txt")
-    data_raw = os.getenv("DATA_DIR", "./data")
-    exchange_raw = os.getenv("FM_EXCHANGE_DIR", "./data/fm_exchange")
+    data_raw = os.getenv("APP_DATA_DIR") or os.getenv("DATA_DIR") or "./data"
+    data_dir = _resolve_path(data_raw, PROJECT_ROOT)
+    exchange_raw = os.getenv("FM_EXCHANGE_DIR", "").strip()
+    fm_exchange_dir = (
+        _resolve_path(exchange_raw, PROJECT_ROOT)
+        if exchange_raw
+        else (data_dir / "fm_exchange").resolve()
+    )
     port_raw = os.getenv("WEB_PORT", "8000")
 
     try:
@@ -60,8 +66,8 @@ def load_settings(env_file: Path | None = None) -> AppSettings:
         export_profiles_dir=(PROJECT_ROOT / "export_profiles").resolve(),
         default_export_profile=os.getenv("DEFAULT_EXPORT_PROFILE", "wakuwaku_ranran.json"),
         lm_studio_base_url=os.getenv("LM_STUDIO_BASE_URL", "http://127.0.0.1:1234").rstrip("/"),
-        data_dir=_resolve_path(data_raw, PROJECT_ROOT),
-        fm_exchange_dir=_resolve_path(exchange_raw, PROJECT_ROOT),
+        data_dir=data_dir,
+        fm_exchange_dir=fm_exchange_dir,
         web_host=os.getenv("WEB_HOST", "127.0.0.1"),
         web_port=web_port,
     )

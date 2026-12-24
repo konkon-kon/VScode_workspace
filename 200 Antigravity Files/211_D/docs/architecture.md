@@ -69,3 +69,14 @@ During human review (before clicking "Human Approved"):
   - `211_D   CHANGELOG.md` — Chronological Added / Changed / Fixed log for cross-AI portability.
   - `211_D   Design and Feature Requests.md` & `211_D   Journal entry pattern.md` — Ongoing Human-AI Q&A and design specifications.
 - **Sync & Git Hygiene:** All edits happen natively on Windows in place (never delete/recreate the junction folder or access via WSL2/Docker; check for `_Conflict` copies before editing). Exclude the junction folder in root `.gitignore` if the workspace uses Git, since Synology Drive handles versioning and sync.
+
+## 8. Phase 2 Quality, Evaluation & External Live Data Standards
+- **External Live Data (`APP_DATA_DIR` / `--data-dir`):**
+  - Dev Mode defaults to `./data` inside `Receipt_OCR_System/` (dummy/sample data only).
+  - Real/live receipts, SQLite DB, and `fm_exchange/` should point **outside** `VScode_workapace` (e.g., `C:\Users\eenoh\SynologyDrive\MyAppData\211_D`) by setting `APP_DATA_DIR` in local `.env` (already wired in `core/settings.py`, keeping backward compatibility with `DATA_DIR` and defaulting `FM_EXCHANGE_DIR` to `<APP_DATA_DIR>/fm_exchange`). Add a `--data-dir` CLI override when building the Phase 2 FastAPI launcher.
+- **Local LLM Eval Harness (`eval/`):**
+  - Maintain a fixed benchmark of **~20 anonymized/synthetic receipt images** + one **`expected.json` answer key** covering clean prints, faded thermal paper, skewed/dark photos, mixed `8%`/`10%` tax (`軽減税率`), `内税` with no printed tax amount (must return `tax_amount: null`), and unreadable dates (must return `date: null`).
+  - Provide a single runner command (`python -m core.ocr.eval`) printing an objective scorecard: **Valid JSON**, **Exact Total Match**, **Null-Honesty** (no hallucinated unreadable fields), and **Avg Latency / receipt** before adopting any model, quantization (`Q4` vs `Q8`), or prompt change.
+- **Lightweight Run Log (`core/ocr/run_log.py`):**
+  - Append 1 privacy-safe JSONL metadata row per processed receipt (no receipt image or personal text): `timestamp`, `model`, `quantization`, `latency_ms`, `json_valid`, `tax_check_passed`, `store_matched_by`, `human_corrected`, `corrected_fields`.
+  - Used to spot real-world failure patterns over time with ~30 lines of plain Python (no heavy MLOps stack).

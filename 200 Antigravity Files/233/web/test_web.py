@@ -7,7 +7,7 @@ import threading
 import urllib.request
 from pathlib import Path
 
-from web.server import create_server
+from web.server import DEFAULT_DB_PATH, create_server, resolve_db_path
 
 
 def _request_json(url: str, method: str = "GET", payload: dict | None = None) -> tuple[int, dict]:
@@ -117,6 +117,8 @@ def test_full_api_lifecycle_crud_group_rename_renew_and_ics_export(tmp_path: Pat
         assert status == 200
         assert settings_resp["vaultExists"] is True
         assert settings_resp["vaultSource"] == "custom"
+        assert settings_resp["dbPath"] == str(tmp_path / "test_233.db")
+        assert settings_resp["dataDir"] == str(tmp_path)
 
         status, obs_resp = _request_json(f"{base}/api/obsidian/tasks?project_id=211_D")
         assert status == 200
@@ -173,3 +175,40 @@ def test_full_api_lifecycle_crud_group_rename_renew_and_ics_export(tmp_path: Pat
     finally:
         server.shutdown()
         server.server_close()
+
+
+def test_resolve_db_path_priority_order(tmp_path: Path, monkeypatch) -> None:
+    env_file = tmp_path / ".env"
+    dotenv_dir = tmp_path / "dotenv_data"
+    env_dir = tmp_path / "env_data"
+    cli_dir = tmp_path / "cli_data"
+    explicit_db = tmp_path / "custom.db"
+
+    monkeypatch.delenv("APP_DATA_DIR", raising=False)
+
+    # 1. Default fallback (dev mode)
+    path, source = resolve_db_path(env_file=env_file)
+    assert path == DEFAULT_DB_PATH.resolve()
+    assert source == "default (dev)"
+
+    # 2. .env APP_DATA_DIR
+    env_file.write_text(f'# comment\nAPP_DATA_DIR="{dotenv_dir}"\n', encoding="utf-8")
+    path, source = resolve_db_path(env_file=env_file)
+    assert path == (dotenv_dir / "schedule.db").resolve()
+    assert source == ".env APP_DATA_DIR"
+
+    # 3. OS env var APP_DATA_DIR overrides .env
+    monkeypatch.setenv("APP_DATA_DIR", str(env_dir))
+    path, source = resolve_db_path(env_file=env_file)
+    assert path == (env_dir / "schedule.db").resolve()
+    assert source == "env APP_DATA_DIR"
+
+    # 4. --data-dir overrides APP_DATA_DIR
+    path, source = resolve_db_path(cli_data_dir=cli_dir, env_file=env_file)
+    assert path == (cli_dir / "schedule.db").resolve()
+    assert source == "cli --data-dir"
+
+    # 5. --db overrides --data-dir
+    path, source = resolve_db_path(cli_db=explicit_db, cli_data_dir=cli_dir, env_file=env_file)
+    assert path == explicit_db.resolve()
+    assert source == "cli --db"

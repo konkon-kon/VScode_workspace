@@ -13,5 +13,5 @@ Local browser app for **crop rotation planning**, **field work logging** (rotary
 ├── docs/              # Architecture spec, crop templates & UI mockups (Phase 1)
 ├── core/              # Shared Python business logic (plots, rotation rules, work logs, plan-vs-actual)
 ├── web/               # Local browser app (Plot Rotation Matrix, Season Gantt, Field Work Log)
-└── data/              # Local SQLite database & backups (excluded from Git)
+└── data/              # Dummy dev SQLite DB (excluded from Git; wire --data-dir / APP_DATA_DIR from Day 1 for real live data outside VScode_workapace)
 ```

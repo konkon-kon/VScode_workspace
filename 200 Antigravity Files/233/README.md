@@ -9,6 +9,14 @@ Local offline-first browser app for visually managing schedules, contract terms,
   cd "200 Antigravity Files\233"
   python -m web.server --port 8233
   ```
+- **Dev vs. Real Live Data (`--data-dir` / `APP_DATA_DIR`):**
+  - Default (Dev Mode) stores dummy data at `./data/schedule.db`.
+  - For real personal schedules kept **outside** `VScode_workapace` (and outside Cloud AI / Git), pass `--data-dir`:
+    ```powershell
+    start_app.bat --data-dir "C:\Users\eenoh\SynologyDrive\MyAppData\233"
+    ```
+    Or copy `.env.example` → `.env` (Git-ignored) and set `APP_DATA_DIR=...`.
+  - Priority order: `--db` > `--data-dir` > env `APP_DATA_DIR` > `.env` `APP_DATA_DIR` > `./data/schedule.db`.
 - **Run Tests:**
   ```powershell
   cd "200 Antigravity Files\233"

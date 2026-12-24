@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import mimetypes
+import os
 import webbrowser
 from datetime import date
 from http import HTTPStatus
@@ -28,6 +29,54 @@ from core.schedule import (
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 DEFAULT_DB_PATH = PROJECT_ROOT / "data" / "schedule.db"
+
+
+def _read_env_file_value(env_path: Path, key: str) -> str | None:
+    """Read a single KEY=VALUE entry from a simple .env file without extra dependencies."""
+    if not env_path.is_file():
+        return None
+    for raw_line in env_path.read_text(encoding="utf-8").splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        entry_key, entry_val = line.split("=", 1)
+        if entry_key.strip() != key:
+            continue
+        value = entry_val.strip()
+        if len(value) >= 2 and value[0] == value[-1] and value[0] in ('"', "'"):
+            value = value[1:-1]
+        return value or None
+    return None
+
+
+def _resolve_dir_path(raw_path: str, base_dir: Path) -> Path:
+    path = Path(raw_path).expanduser()
+    if path.is_absolute():
+        return path.resolve()
+    return (base_dir / path).resolve()
+
+
+def resolve_db_path(
+    cli_db: Path | None = None,
+    cli_data_dir: Path | None = None,
+    env_file: Path | None = None,
+) -> tuple[Path, str]:
+    """Resolve schedule.db path: --db > --data-dir > env APP_DATA_DIR > .env APP_DATA_DIR > dev default."""
+    if cli_db is not None:
+        return cli_db.expanduser().resolve(), "cli --db"
+    if cli_data_dir is not None:
+        return (cli_data_dir.expanduser() / "schedule.db").resolve(), "cli --data-dir"
+
+    env_val = os.getenv("APP_DATA_DIR", "").strip()
+    if env_val:
+        return (_resolve_dir_path(env_val, PROJECT_ROOT) / "schedule.db").resolve(), "env APP_DATA_DIR"
+
+    resolved_env = env_file if env_file is not None else PROJECT_ROOT / ".env"
+    dotenv_val = _read_env_file_value(resolved_env, "APP_DATA_DIR")
+    if dotenv_val:
+        return (_resolve_dir_path(dotenv_val, PROJECT_ROOT) / "schedule.db").resolve(), ".env APP_DATA_DIR"
+
+    return DEFAULT_DB_PATH.resolve(), "default (dev)"
 
 
 def _parse_item_payload(payload: dict[str, Any], item_id: str = "") -> ScheduleItem:
@@ -198,6 +247,8 @@ class ScheduleRequestHandler(BaseHTTPRequestHandler):
             "vaultExists": bool(resolved and resolved.is_dir()),
             "planYears": repo.get_plan_years(),
             "displayStartYear": repo.get_display_start_year(),
+            "dbPath": str(repo.db_path),
+            "dataDir": str(repo.db_path.parent),
         }
 
     def _handle_obsidian_tasks(self, query: dict[str, list[str]]) -> None:
@@ -460,14 +511,26 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Project 233 — Local Visual Schedule Manager")
     parser.add_argument("--host", default="127.0.0.1", help="Host interface (default: 127.0.0.1)")
     parser.add_argument("--port", type=int, default=8233, help="Local port (default: 8233)")
-    parser.add_argument("--db", type=Path, default=DEFAULT_DB_PATH, help="SQLite DB file path")
+    parser.add_argument(
+        "--db",
+        type=Path,
+        default=None,
+        help="Explicit SQLite DB file path (overrides --data-dir and APP_DATA_DIR)",
+    )
+    parser.add_argument(
+        "--data-dir",
+        type=Path,
+        default=None,
+        help="External data folder for schedule.db (overrides APP_DATA_DIR)",
+    )
     parser.add_argument("--no-browser", action="store_true", help="Do not auto-open the web browser")
     args = parser.parse_args()
 
-    server = create_server(db_path=args.db, host=args.host, port=args.port)
+    db_path, db_source = resolve_db_path(cli_db=args.db, cli_data_dir=args.data_dir)
+    server = create_server(db_path=db_path, host=args.host, port=args.port)
     url = f"http://{args.host}:{args.port}"
     print(f"Project 233 Schedule Manager running at {url}")
-    print(f"Database: {args.db}")
+    print(f"Database: {db_path} [{db_source}]")
     print("Press Ctrl+C to stop.")
 
     if not args.no_browser:
