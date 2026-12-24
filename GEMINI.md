@@ -29,6 +29,14 @@ This workspace hosts multiple numbered projects sharing one live Obsidian vault.
 ## 3. Human-First Engineering Standards (Workspace-Wide)
 All projects are maintained by a non-programmer. Prioritize human readability and safe debugging over cleverness or premature optimization.
 
+### Deterministic-First Rule (Python vs. Local LLM)
+- **Default to deterministic code:** Always use pure Python, SQL, regex, or external config/lookup tables (loaded via clean interfaces, never hardcoded) instead of an LLM whenever a task has fixed rules, math, file routing, formatting, or standardized mappings.
+- **Restrict LLMs to unstructured ambiguity:** Use a local LLM *only* where deterministic code is brittle (such as reading inconsistent visual layouts, raw OCR extraction, or classifying genuinely new/ambiguous items).
+- **Mandatory pre-coding check:** Before implementing any new feature or pipeline step, explicitly list:
+  1. Which steps will be pure Python / config-driven.
+  2. Which steps require an LLM, and *why* plain code is not enough.
+- **No LLM math or guessing:** Never use an LLM to calculate totals, verify taxes, or invent standardized names. Extract raw values into typed models (`dataclasses` / `Pydantic`) with `null`/`None` fallbacks when uncertain, and handle all validation, arithmetic, and normalization deterministically.
+
 ### Code Style (Micro)
 - **Write boring, explicit Python:** Prefer plain `if/else` and simple loops over dense one-liners or metaprogramming.
 - **Flat control flow:** Use early returns (guard clauses) at the top of functions; avoid deep nesting.
