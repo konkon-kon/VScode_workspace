@@ -11,4 +11,4 @@ This folder holds non-Markdown files for your **`285`** study notes in Obsidian:
 3. Set **Field separator** = `Tab`, **Note type** = `Basic`, **Tags** = Column 3.
 4. Click **Import**.
 
-Your main visual notes live in Obsidian: `Obsidian Notes AI Agent project/285   00_STUDY_HUB.md`.
+Your main visual notes live in Obsidian: `Obsidian Notes AI Agent project/285   00___STUDY_HUB.md`.

@@ -3,7 +3,7 @@
 Local browser app for **crop rotation planning**, **field work logging** (rotary cultivation, seed planting, fertilizing, weeding, harvesting), and **comparing actual work against standard/recommended crop timelines** to improve next-year planning.
 
 ## Obsidian Docs (Source of Truth)
-- Start Here & Roadmap: `Obsidian Notes AI Agent project/234   00_START_HERE.md`
+- Start Here & Roadmap: `Obsidian Notes AI Agent project/234   00___LAND & CROP PLANNER.md`
 - Design & Feature Requests: `Obsidian Notes AI Agent project/234   Design and Feature Requests.md`
 
 ## Planned Folder Structure (Feature-First, Human-First)

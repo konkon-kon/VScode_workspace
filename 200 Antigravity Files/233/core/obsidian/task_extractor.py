@@ -168,14 +168,14 @@ def _list_project_notes(vault_path: Path, project_id: str) -> list[Path]:
             continue
         matched.append(entry)
 
-    # Sort Active_Tasks first, then Design and Feature Requests, then 00_START_HERE
+    # Sort Active_Tasks first, then Design and Feature Requests, then 00_* hub notes
     def note_order(note: Path) -> tuple[int, str]:
         name_lower = note.name.lower()
         if "active_tasks" in name_lower:
             return (0, note.name)
         if "design and feature requests" in name_lower:
             return (1, note.name)
-        if "00_start_here" in name_lower:
+        if name_lower.startswith(f"{prefix.lower()}00_") or "00_start_here" in name_lower:
             return (2, note.name)
         return (3, note.name)
 

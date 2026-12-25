@@ -6,11 +6,11 @@ This workspace hosts multiple numbered projects sharing one live Obsidian vault.
 | Prefix / ID | Code / Files Folder | Obsidian Hub / Notes | Scope |
 | --- | --- | --- | --- |
 | **`888`** | Workspace root | `888   00_WORKSPACE_HUB.md`, `888   Design and Feature Requests.md` | Cross-project admin & workflow |
-| **`211_D`** | `200 Antigravity Files/211_D/` | `211_D   00_START_HERE.md` (`211_Dz   *` = reference) | Project D: Receipt AI-OCR & Accounting |
+| **`211_D`** | `200 Antigravity Files/211_D/` | `211_D   00___PYTHON_OCR_PROJECT_D.md` (`211_Dz   *` = reference) | Project D: Receipt AI-OCR & Accounting |
 | **`231`** | `200 Antigravity Files/231/` | `231   Design and Feature Requests.md` (`231_z   *` = reference) | Local 16GB-VRAM Accounting RAG (Obsidian + Paperless-ngx) |
-| **`233`** | `200 Antigravity Files/233/` | `233   00_START_HERE.md`, `233   Design and Feature Requests.md` (`233_z   *` = reference) | Visual Schedule & Recurring Event Manager (Browser App + Future Paperless-ngx Sync) |
-| **`234`** | `200 Antigravity Files/234/` | `234   00_START_HERE.md`, `234   Design and Feature Requests.md` (`234_z   *` = reference) | Agricultural Land Use & Crop Planner (Crop Rotation, Field Work Log & Plan-vs-Actual Timeline) |
-| **`285`** | `200 Antigravity Files/285/` | `285   00_STUDY_HUB.md` (`285   01`–`07`) | Visual Study & Learning Materials + Anki |
+| **`233`** | `200 Antigravity Files/233/` | `233   00___VISUAL_EVENT_MANAGER.md`, `233   Design and Feature Requests.md` (`233_z   *` = reference) | Visual Schedule & Recurring Event Manager (Browser App + Future Paperless-ngx Sync) |
+| **`234`** | `200 Antigravity Files/234/` | `234   00___LAND & CROP PLANNER.md`, `234   Design and Feature Requests.md` (`234_z   *` = reference) | Agricultural Land Use & Crop Planner (Crop Rotation, Field Work Log & Plan-vs-Actual Timeline) |
+| **`285`** | `200 Antigravity Files/285/` | `285   00___STUDY_HUB.md` (`285   01`–`07`) | Visual Study & Learning Materials + Anki |
 | **`100`** | `100 VScode Files/` | Linked from `285   05_Python_Basics.md` | Personal VS Code / Python practice scripts |
 
 *(Leave the root folder spelling `VScode_workapace` and root scratch files like `タイトルなし.txt` untouched.)*
@@ -23,7 +23,7 @@ This workspace hosts multiple numbered projects sharing one live Obsidian vault.
   - Re-read a file immediately before editing in case the user modified it in Obsidian.
   - Update only the relevant section or callout rather than rewriting unrelated content (respect any block marked "do not alter").
   - Access this path natively from Windows only—do NOT mount or edit it through WSL2 or Docker.
-  - Note filenames use **3 spaces** after the ID prefix (e.g., `285   00_STUDY_HUB.md`); match exact spacing in `[[Wikilinks]]`.
+  - Note filenames use **3 spaces** after the ID prefix (e.g., `285   00___STUDY_HUB.md`); match exact spacing in `[[Wikilinks]]`.
 - **Synology Drive Conflict Files:** Before editing any note, check for conflict copies (typically containing `_Conflict` or a device-name/timestamp suffix in the filename). NEVER delete, overwrite, or auto-merge conflict files—pause and report both filenames plus a brief summary of differences so the user can merge them safely.
 
 ## 3. Human-First Engineering Standards (Workspace-Wide)
