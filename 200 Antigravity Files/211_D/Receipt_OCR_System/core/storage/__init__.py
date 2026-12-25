@@ -13,13 +13,14 @@ from core.storage.archive import (
     save_exif_archived_jpg,
     save_two_page_receipt_pdf,
 )
-from core.storage.models import ReviewStatus, StoredReceipt
+from core.storage.models import ReceiptReviewUpdate, ReviewStatus, StoredReceipt
 from core.storage.repository import ReceiptRepository
 
 __all__ = [
     "ArchivedReceiptPaths",
     "ReceiptArchiveMetadata",
     "ReceiptRepository",
+    "ReceiptReviewUpdate",
     "ReviewStatus",
     "StoredReceipt",
     "archive_receipt",

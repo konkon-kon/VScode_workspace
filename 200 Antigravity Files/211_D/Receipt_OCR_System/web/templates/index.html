@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>211_D Receipt AI-OCR System</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body data-mode="{{ mode_config.mode.value }}" data-combined-tax="{{ 'true' if mode_config.default_combined_tax else 'false' }}">
+  <header class="topbar">
+    <div class="brand">
+      <h1>211_D Receipt AI-OCR</h1>
+      <span class="badge mode-badge">
+        {{ "Simple Mode (日常)" if mode_config.mode.value == "simple" else "Full Mode (管理・全機能)" }}
+      </span>
+      <span class="badge data-badge" title="{{ status.data_dir }}">
+        {{ status.data_dir_source }}
+      </span>
+    </div>
+    <div class="topbar-right">
+      <span id="lmStatusPill" class="pill {{ 'pill-ok' if status.lm_studio.connected else 'pill-warn' }}">
+        {% if status.lm_studio.connected %}
+          LM Studio: {{ status.lm_studio.model_id }}
+        {% else %}
+          LM Studio: Offline
+        {% endif %}
+      </span>
+      <nav class="mode-switch" aria-label="UI Mode">
+        <a href="/?mode=full" class="{{ 'active' if mode_config.mode.value == 'full' else '' }}">Full</a>
+        <a href="/?mode=simple" class="{{ 'active' if mode_config.mode.value == 'simple' else '' }}">Simple</a>
+      </nav>
+    </div>
+  </header>
+
+  <section id="warningBanner" class="warning-banner {{ '' if status.warnings else 'hidden' }}">
+    <strong>Unicode Lookalike Warning (文字類似チェック):</strong>
+    <ul id="warningList">
+      {% for w in status.warnings %}
+        <li>{{ w.message }}</li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+
+  <nav class="tabs" role="tablist">
+    {% if "inbox_ocr" in mode_config.visible_tabs %}
+      <button class="tab active" data-tab="inbox_ocr">1. 受信箱・OCR実行</button>
+    {% endif %}
+    {% if "side_by_side_review" in mode_config.visible_tabs %}
+      <button class="tab" data-tab="side_by_side_review">2. 確認・承認・保存</button>
+    {% endif %}
+    {% if "store_alias_manager" in mode_config.visible_tabs %}
+      <button class="tab" data-tab="store_alias_manager">3. 店舗・勘定科目マスター</button>
+    {% endif %}
+    {% if "archive_export" in mode_config.visible_tabs %}
+      <button class="tab" data-tab="archive_export">4. 保存済み・CSV書き出し</button>
+    {% endif %}
+    {% if "accounting_format_editor" in mode_config.visible_tabs %}
+      <button class="tab" data-tab="accounting_format_editor">5. 会計ソフト形式比較</button>
+    {% endif %}
+    {% if "document_ocr" in mode_config.visible_tabs %}
+      <button class="tab" data-tab="document_ocr">Tab 5. ドキュメントOCR</button>
+    {% endif %}
+  </nav>
+
+  <main class="container">
+    {% if "inbox_ocr" in mode_config.visible_tabs %}
+    <section id="panel-inbox_ocr" class="panel active">
+      <div class="summary-grid">
+        <div class="stat-card"><span class="stat-label">受信箱 (Inbox)</span><strong id="statInbox">{{ status.inbox_count }}</strong></div>
+        <div class="stat-card"><span class="stat-label">確認待ち (Pending)</span><strong id="statPending">{{ status.pending_count }}</strong></div>
+        <div class="stat-card"><span class="stat-label">承認済み (Approved)</span><strong id="statApproved">{{ status.approved_count }}</strong></div>
+        <div class="stat-card"><span class="stat-label">出力済み (Exported)</span><strong id="statExported">{{ status.exported_count }}</strong></div>
+      </div>
+
+      <div class="card">
+        <h2>レシート画像をアップロード / Run Local OCR</h2>
+        <div class="row-actions">
+          <input type="file" id="inboxFileInput" accept=".jpg,.jpeg,.png,.webp" multiple />
+          <button id="uploadInboxBtn" class="btn">アップロード (Upload)</button>
+          <button id="runOcrBtn" class="btn btn-primary">OCRを実行 (Run LM Studio OCR)</button>
+          <button id="refreshStatusBtn" class="btn btn-ghost">状態更新</button>
+        </div>
+        <p id="ocrRunSummary" class="muted"></p>
+      </div>
+
+      <div class="card">
+        <h3>受信箱ファイル一覧</h3>
+        <table class="data-table">
+          <thead><tr><th>ファイル名</th><th>サイズ</th></tr></thead>
+          <tbody id="inboxTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+    {% endif %}
+
+    {% if "side_by_side_review" in mode_config.visible_tabs %}
+    <section id="panel-side_by_side_review" class="panel">
+      <div class="review-layout">
+        <aside class="card review-list-card">
+          <div class="card-head">
+            <h3>レシート一覧</h3>
+            <button id="reloadReceiptsBtn" class="btn btn-small btn-ghost">更新</button>
+          </div>
+          <div id="receiptList" class="receipt-list"></div>
+        </aside>
+
+        <div class="card image-viewer-card">
+          <div class="card-head">
+            <h3>画像プレビュー</h3>
+            <div class="row-actions">
+              <button id="zoomOutBtn" class="btn btn-small btn-ghost">−</button>
+              <button id="zoomInBtn" class="btn btn-small btn-ghost">＋</button>
+              <button id="rotateBtn" class="btn btn-small btn-ghost">回転 90°</button>
+            </div>
+          </div>
+          <div class="image-stage">
+            <img id="reviewImage" alt="Receipt Preview" class="hidden" />
+            <p id="reviewImageEmpty" class="muted">左の一覧からレシートを選択してください。</p>
+          </div>
+        </div>
+
+        <div class="card review-form-card">
+          <h3>確認・仕訳設定・承認</h3>
+          <form id="reviewForm">
+            <input type="hidden" id="revReceiptId" />
+            <label>日付 (YYYY-MM-DD)<input type="text" id="revDate" placeholder="2026-12-25" /></label>
+            <label>店舗 (Store Master)
+              <select id="revStore"></select>
+            </label>
+            <div class="two-col">
+              <label>合計金額 (円)<input type="number" id="revTotal" min="0" /></label>
+              <label>消費税額 (円)<input type="number" id="revTax" min="0" /></label>
+            </div>
+            <div class="two-col">
+              <label>帳簿区分 (Book)<input type="text" id="revBook" placeholder="例: BIS / PVT" /></label>
+              <label>登録番号 (T+13桁)<input type="text" id="revInvoice" placeholder="T..." /></label>
+            </div>
+            <div class="two-col">
+              <label>借方科目 (Debit)
+                <select id="revDebit"></select>
+              </label>
+              <label>貸方科目 (Credit)
+                <select id="revCredit"></select>
+              </label>
+            </div>
+            <label>メモ / 摘要補足<input type="text" id="revMemo" /></label>
+
+            <div class="transcript-box">
+              <div class="card-head">
+                <span>OCR読み取りテキスト（文字を選択してエイリアス追加）</span>
+                <button type="button" id="addSelectedAliasBtn" class="btn btn-small">+ エイリアス追加</button>
+              </div>
+              <textarea id="revTranscript" rows="6" readonly></textarea>
+            </div>
+
+            <div class="row-actions form-footer">
+              <button type="submit" class="btn btn-primary">承認して JPG / 2P PDF 保存</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+    {% endif %}
+
+    {% if "store_alias_manager" in mode_config.visible_tabs %}
+    <section id="panel-store_alias_manager" class="panel">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>店舗・勘定科目マスター (Swappable .txt)</h2>
+            <p class="muted" id="masterFilesInfo"></p>
+          </div>
+          <button id="reloadMastersBtn" class="btn">再読み込み (Reload)</button>
+        </div>
+        <div class="row-actions">
+          <input type="text" id="masterSearch" placeholder="店舗名・エイリアス・科目で検索..." class="grow" />
+        </div>
+      </div>
+
+      <div class="two-col-wide">
+        <div class="card">
+          <h3>店舗・エイリアス一覧</h3>
+          <table class="data-table">
+            <thead><tr><th>Store ID</th><th>登録番号 / TEL</th><th>エイリアス</th></tr></thead>
+            <tbody id="storesTableBody"></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h3>勘定科目・補助科目一覧</h3>
+          <table class="data-table">
+            <thead><tr><th>コード</th><th>名称</th><th>分類</th></tr></thead>
+            <tbody id="accountsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+    {% endif %}
+
+    {% if "archive_export" in mode_config.visible_tabs %}
+    <section id="panel-archive_export" class="panel">
+      <div class="card">
+        <h2>保存済みレシート・会計CSV書き出し</h2>
+        <div class="row-actions">
+          <label class="inline-label">出力プロファイル
+            <select id="exportProfileSelect"></select>
+          </label>
+          <label class="inline-label">
+            <input type="checkbox" id="markExportedCheckbox" /> 出力済みに更新
+          </label>
+          <button id="exportCsvBtn" class="btn btn-primary">CSV ダウンロード</button>
+        </div>
+      </div>
+      <div class="card">
+        <table class="data-table">
+          <thead><tr><th>ID</th><th>日付</th><th>店舗</th><th>金額</th><th>保存JPG</th><th>保存PDF</th><th>状態</th></tr></thead>
+          <tbody id="archiveTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+    {% endif %}
+
+    {% if "accounting_format_editor" in mode_config.visible_tabs %}
+    <section id="panel-accounting_format_editor" class="panel">
+      <div class="card">
+        <h2>会計ソフト出力プロファイル比較 (export_profiles/*.json)</h2>
+        <p class="muted">すべての文字コード・列順・税率は JSON ファイルで管理されます（Pythonコードへの直書きなし）。</p>
+      </div>
+      <div id="profilesGrid" class="profiles-grid"></div>
+    </section>
+    {% endif %}
+
+    {% if "document_ocr" in mode_config.visible_tabs %}
+    <section id="panel-document_ocr" class="panel">
+      <div class="card">
+        <h2>Tab 5. ドキュメントOCR（非レシート書類）</h2>
+        <div class="row-actions">
+          <input type="file" id="docFileInput" accept=".jpg,.jpeg,.png,.webp" />
+          <button id="runDocOcrBtn" class="btn btn-primary">OCR実行</button>
+        </div>
+      </div>
+      <div class="two-col-wide">
+        <div class="card">
+          <div class="card-head">
+            <h3>Raw OCR Text</h3>
+            <button id="copyRawOcrBtn" class="btn btn-small btn-ghost">コピー</button>
+          </div>
+          <textarea id="docRawOutput" rows="16" readonly></textarea>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h3>Transcript</h3>
+            <button id="copyTranscriptBtn" class="btn btn-small btn-ghost">コピー</button>
+          </div>
+          <textarea id="docTranscriptOutput" rows="16" readonly></textarea>
+        </div>
+      </div>
+    </section>
+    {% endif %}
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

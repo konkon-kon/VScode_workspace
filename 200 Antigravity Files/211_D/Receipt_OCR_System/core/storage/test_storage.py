@@ -9,6 +9,7 @@ from PIL import Image
 from core.storage import (
     ReceiptArchiveMetadata,
     ReceiptRepository,
+    ReceiptReviewUpdate,
     ReviewStatus,
     StoredReceipt,
     archive_receipt,
@@ -153,3 +154,46 @@ def test_archive_receipt_and_move_original_handles_collisions(tmp_path: Path) ->
     Image.new("RGB", (200, 200), color="white").save(third_src)
     moved = move_original_to_done(third_src, done_dir)
     assert moved == done_dir / "standalone.jpg"
+
+
+def test_sqlite_review_update_archive_and_export_transitions(tmp_path: Path) -> None:
+    repo = ReceiptRepository(tmp_path / "receipts.db")
+    receipt_id = repo.insert_receipt(
+        StoredReceipt(
+            receipt_id=None,
+            sha256="f" * 64,
+            source_filename="r.jpg",
+            receipt_date_iso="2026-12-20",
+            store_name_raw="Valer",
+            matched_store_id="",
+            total_amount=500,
+            tax_total=45,
+            raw_transcript="Valer 500",
+        )
+    )
+    updated = repo.update_receipt_review(
+        receipt_id,
+        ReceiptReviewUpdate(
+            receipt_date_iso="2026-12-21",
+            matched_store_id="Valor_バロー",
+            total_amount=550,
+            tax_total=50,
+            book_label="BIS",
+            invoice_number="T8200001031520",
+            debit_account_code="2325",
+            debit_account_name="食料品費",
+            credit_account_code="1899",
+            credit_account_name="事業主借",
+            memo="テスト",
+        ),
+    )
+    assert updated.matched_store_id == "Valor_バロー"
+    assert updated.total_amount == 550
+    assert updated.debit_account_code == "2325"
+
+    archived = repo.mark_archived(receipt_id, "a.jpg", "a.pdf")
+    assert archived.status == ReviewStatus.HUMAN_APPROVED
+    assert len(repo.list_receipts(status=ReviewStatus.HUMAN_APPROVED)) == 1
+
+    repo.mark_exported([receipt_id])
+    assert len(repo.list_receipts(status=ReviewStatus.EXPORTED)) == 1

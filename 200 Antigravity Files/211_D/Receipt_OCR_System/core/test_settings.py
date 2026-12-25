@@ -34,3 +34,18 @@ def test_legacy_data_dir_still_works_when_app_data_dir_unset(tmp_path: Path, mon
 
     assert settings.data_dir == legacy_dir.resolve()
     assert settings.fm_exchange_dir == (legacy_dir / "fm_exchange").resolve()
+
+
+def test_cli_data_dir_overrides_app_data_dir(tmp_path: Path, monkeypatch) -> None:
+    cli_dir = tmp_path / "cli_override"
+    env_dir = tmp_path / "env_dir"
+    env_file = tmp_path / "missing.env"
+
+    monkeypatch.setenv("APP_DATA_DIR", str(env_dir))
+    monkeypatch.delenv("FM_EXCHANGE_DIR", raising=False)
+
+    settings = load_settings(env_file=env_file, cli_data_dir=cli_dir)
+
+    assert settings.data_dir == cli_dir.resolve()
+    assert settings.data_dir_source == "cli --data-dir"
+    assert settings.fm_exchange_dir == (cli_dir / "fm_exchange").resolve()

@@ -1,4 +1,4 @@
-"""Application settings loaded from environment variables or .env."""
+"""Application settings loaded from CLI overrides, environment variables, or .env."""
 
 from __future__ import annotations
 
@@ -25,25 +25,43 @@ class AppSettings:
     fm_exchange_dir: Path
     web_host: str
     web_port: int
+    data_dir_source: str = "default (dev)"
 
 
 def _resolve_path(raw_path: str, base_dir: Path) -> Path:
-    path = Path(raw_path)
+    path = Path(raw_path).expanduser()
     if path.is_absolute():
-        return path
+        return path.resolve()
     return (base_dir / path).resolve()
 
 
-def load_settings(env_file: Path | None = None) -> AppSettings:
-    """Load settings from .env (if present) and environment variables."""
+def _resolve_data_dir(cli_data_dir: Path | None) -> tuple[Path, str]:
+    if cli_data_dir is not None:
+        return cli_data_dir.expanduser().resolve(), "cli --data-dir"
+
+    app_data_raw = os.getenv("APP_DATA_DIR", "").strip()
+    if app_data_raw:
+        return _resolve_path(app_data_raw, PROJECT_ROOT), "APP_DATA_DIR"
+
+    legacy_data_raw = os.getenv("DATA_DIR", "").strip()
+    if legacy_data_raw:
+        return _resolve_path(legacy_data_raw, PROJECT_ROOT), "DATA_DIR"
+
+    return _resolve_path("./data", PROJECT_ROOT), "default (dev)"
+
+
+def load_settings(
+    env_file: Path | None = None,
+    cli_data_dir: Path | None = None,
+) -> AppSettings:
+    """Load settings from CLI --data-dir, .env (if present), and environment variables."""
     resolved_env = env_file if env_file is not None else PROJECT_ROOT / ".env"
     if resolved_env.exists():
         load_dotenv(resolved_env, override=False)
 
     coa_raw = os.getenv("COA_FILE_PATH", "../COA_Codes_FULL.txt")
     store_raw = os.getenv("STORE_ALIAS_FILE_PATH", "../StoreName_Code_Alias.txt")
-    data_raw = os.getenv("APP_DATA_DIR") or os.getenv("DATA_DIR") or "./data"
-    data_dir = _resolve_path(data_raw, PROJECT_ROOT)
+    data_dir, data_dir_source = _resolve_data_dir(cli_data_dir)
     exchange_raw = os.getenv("FM_EXCHANGE_DIR", "").strip()
     fm_exchange_dir = (
         _resolve_path(exchange_raw, PROJECT_ROOT)
@@ -70,4 +88,5 @@ def load_settings(env_file: Path | None = None) -> AppSettings:
         fm_exchange_dir=fm_exchange_dir,
         web_host=os.getenv("WEB_HOST", "127.0.0.1"),
         web_port=web_port,
+        data_dir_source=data_dir_source,
     )
