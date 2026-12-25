@@ -55,6 +55,7 @@ All projects are maintained by a non-programmer. Prioritize human readability an
 - **Single config:** Keep dependencies, `Ruff`, `Pyright`, and `pytest` settings in `pyproject.toml`.
 - **Colocated tests:** Put `test_<feature>.py` inside each feature folder with descriptive test names.
 - **Actionable errors:** State **what failed**, **why**, and **which file/input caused it**.
+- **Japanese OCR Lookalike Guardrail:** For any OCR/Japanese master list, run a deterministic Unicode check for visually confusable kanji/katakana (`一`/`ー`, `二`/`ニ`, `八`/`ハ`, `力`/`カ`, `口`/`ロ`, `工`/`エ`, `夕`/`タ`, `卜`/`ト`) and half-width katakana so canonical keys stay clean while OCR misreads live only in aliases (see `888_z   Japanese_OCR_Cautions.md`).
 
 ## 4. Project `211_D` Non-Negotiable Constraints (Applies When Working on `211_D`)
 - **FileMaker Pro 17 Runtime Compatibility (Version 3):**
@@ -64,9 +65,8 @@ All projects are maintained by a non-programmer. Prioritize human readability an
   - Build ONE shared `core/` Python package inside `200 Antigravity Files/211_D/Receipt_OCR_System/`.
   - Version 1 (Full Browser App) and Version 2 (Simplified Daily Mode) MUST be the **same web app** toggled by a mode switch (`?mode=full` vs `?mode=simple`), NOT two separate codebases.
   - Version 3 (FileMaker 17 Runtime) MUST act as a thin adapter calling the same `core/` package.
-- **Work-in-Progress Config Files (DO NOT HARDCODE YET):**
-  - `COA_Codes_xxxx.txt` and `StoreName_Code_Alias_xxxx.txt` are **still being designed by the user** and their formats are NOT finalized.
-  - Do NOT hardcode parsers for these two files yet. Isolate their loading behind a clean placeholder interface and inspect/confirm the finalized format with the user before implementing.
+- **Swappable Master Config Files (Finalized 2026-12-25):**
+  - Both `COA_Codes_xxxx.txt` (`COA_FILE_PATH`) and `StoreName_Code_Alias_xxxx.txt` (`STORE_ALIAS_FILE_PATH`) are loaded via `FileMasterRepository` in `core/masters/` (with automated `audit_kanji_katakana_lookalikes()` checks). Never hardcode master filenames or bypass `MasterRepository`.
 - **No Hardcoded Accounting Rules:**
   - Never bury accounting software rules, column orders, or tax rates (`10%`, `8%`) inside Python code. All accounting output rules live in `export_profiles/*.json`.
 - **Architecture & Obsidian Tracking (`211_D`):** Spec lives at `200 Antigravity Files/211_D/docs/architecture.md`. Log major decisions as `211_D   ADR-NNN-short-title.md` and update `211_D   Active_Tasks.md` and `211_D   CHANGELOG.md` as tasks complete.

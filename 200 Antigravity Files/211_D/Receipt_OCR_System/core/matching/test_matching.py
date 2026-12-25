@@ -59,3 +59,51 @@ def test_amount_rules_resolve_all_tokens_and_auto_skip_zero_lines() -> None:
 
     with pytest.raises(AmountRuleError, match="Unknown amount_rule token"):
         resolve_amount_rule("MYSTERY_RULE", amounts)
+
+
+def test_store_matcher_skips_special_fallback_stores() -> None:
+    stores = [
+        StoreEntry(
+            store_id="ZzOther_その他",
+            canonical_name="その他",
+            is_special=True,
+        ),
+        StoreEntry(
+            store_id="ZzNoReceipt_レシート無し",
+            canonical_name="レシート無し",
+            is_special=True,
+        ),
+        StoreEntry(
+            store_id="HarmonyYakkyoku_ハーモニー薬局",
+            canonical_name="ハーモニー薬局",
+            phone_number="0748-36-2630",
+            aliases=("八一モ二一薬局",),
+        ),
+        StoreEntry(
+            store_id="ALPlaza_アルプラザ",
+            canonical_name="アルプラザ",
+            invoice_number="T3160001008726",
+            aliases=("alpla",),
+        ),
+        StoreEntry(
+            store_id="Nichii_ニチイ",
+            canonical_name="ニチイ",
+            aliases=("二チイ学館", "ニチイ学館"),
+        ),
+    ]
+
+    assert match_store_from_transcript("その他 100円 レシート無し", stores) is None
+
+    by_invoice = match_store_from_transcript("その他 T3160001008726", stores)
+    assert by_invoice is not None
+    assert by_invoice.store_id == "ALPlaza_アルプラザ"
+    assert by_invoice.matched_by == "invoice_number"
+
+    by_phone = match_store_from_transcript("TEL 0748-36-2630", stores)
+    assert by_phone is not None
+    assert by_phone.store_id == "HarmonyYakkyoku_ハーモニー薬局"
+    assert by_phone.matched_by == "phone_number"
+
+    by_ocr_alias = match_store_from_transcript("二チイ学館 領収書", stores)
+    assert by_ocr_alias is not None
+    assert by_ocr_alias.store_id == "Nichii_ニチイ"

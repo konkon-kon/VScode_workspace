@@ -28,10 +28,11 @@ All three versions share a single Python `core/` engine and `.venv`:
   - SQLite stores neutral receipt facts only.
   - Ship `wakuwaku_ranran.json` (43-column CP932/Shift-JIS), plus customizable templates for `yayoi.json` (弥生会計) and `moneyforward.json` (マネーフォワード).
 
-## 3. Swappable Master Files (STATUS: WORK IN PROGRESS)
-- The user will swap `COA_Codes_xxxx.txt` (e.g., `FULL` vs. `CONCISE`) and `StoreName_Code_Alias_xxxx.txt` depending on the user/context.
-- **Important:** The exact column/delimiter format of both files is **NOT finalized yet** (the old comma-separated numbers in Archive C's `StoreName_Code_Alias.txt` are retired).
-- **Ownership Rule:** Once finalized, these `.txt` files remain the Single Source of Truth for accounts and stores; SQLite stores receipt history only.
+## 3. Swappable Master Files (IMPLEMENTED 2026-12-25 — `FileMasterRepository`)
+- **Both** `COA_Codes_xxxx.txt` (`COA_FILE_PATH`) **and** `StoreName_Code_Alias_xxxx.txt` (`STORE_ALIAS_FILE_PATH`) are swappable via `.env` / config with zero hardcoded filenames (e.g., swapping `FULL` vs. `CONCISE` COA lists or different store/alias lists per user/context).
+- The old comma-separated numbers in Archive C's `StoreName_Code_Alias.txt` are retired; active files use `Code<TAB>Name` (plus `補助科目` keyed by `(parent_account_code, subaccount_code)`) and `StoreKey : [PatternID/COA] | Identifiers & Aliases`, skipping `>>>>> Ignore Start/End <<<<<` blocks.
+- **Automated Lookalike Audit:** On master load/reload, run a deterministic Unicode check (`audit_kanji_katakana_lookalikes()`) to surface non-blocking UI/log reminders for confusable kanji/katakana (`一`/`ー`, `二`/`ニ`, `八`/`ハ`, `力`/`カ`, `口`/`ロ`, `工`/`エ`, `夕`/`タ`, `卜`/`ト`) and half-width katakana per `888_z   Japanese_OCR_Cautions.md`.
+- **Ownership Rule:** These `.txt` files remain the Single Source of Truth for accounts and stores; SQLite stores receipt history only.
 
 ## 4. Review-Phase Alias Learning Loop
 During human review (before clicking "Human Approved"):

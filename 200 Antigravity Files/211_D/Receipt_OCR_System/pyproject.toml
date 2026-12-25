@@ -1,3 +1,10 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["core*", "web*", "fm_bridge*"]
+
 [project]
 name = "receipt-ocr-system"
 version = "0.1.0"

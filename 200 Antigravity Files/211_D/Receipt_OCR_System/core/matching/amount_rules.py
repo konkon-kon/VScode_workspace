@@ -42,9 +42,13 @@ def _parse_rate_token(token: str) -> tuple[str, int] | None:
     if len(parts) == 2 and parts[0] == "TAX" and parts[1].isdigit():
         return ("TAX", int(parts[1]))
 
-    if len(parts) == 3 and parts[0] == "TAXABLE" and parts[1].isdigit():
-        if parts[2] in {"NET", "GROSS"}:
-            return (f"TAXABLE_{parts[2]}", int(parts[1]))
+    if (
+        len(parts) == 3
+        and parts[0] == "TAXABLE"
+        and parts[1].isdigit()
+        and parts[2] in {"NET", "GROSS"}
+    ):
+        return (f"TAXABLE_{parts[2]}", int(parts[1]))
 
     return None
 

@@ -40,7 +40,8 @@ def match_store_from_transcript(
     stores: Iterable[StoreEntry],
 ) -> StoreMatch | None:
     """Match a store in strict priority order: invoice number -> phone -> name/alias."""
-    store_list = list(stores)
+    # Skip special fallback entries (e.g., ZzOther_その他, ZzNoReceipt_レシート無し).
+    store_list = [store for store in stores if not store.is_special]
     if not transcript.strip() or not store_list:
         return None
 
