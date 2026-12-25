@@ -27,8 +27,10 @@ def extract_invoice_numbers(transcript: str) -> list[str]:
 def extract_phone_numbers(transcript: str) -> list[str]:
     """Extract normalized digit-only Japanese phone numbers from full OCR transcript."""
     normalized = unicodedata.normalize("NFKC", transcript or "")
+    # Strip Qualified Invoice numbers (T + 13 digits) first so trailing zeros never match as phones.
+    without_invoices = _INVOICE_PATTERN.sub(" ", normalized)
     candidates: list[str] = []
-    for raw_match in _PHONE_PATTERN.findall(normalized):
+    for raw_match in _PHONE_PATTERN.findall(without_invoices):
         digits = _normalize_digits(raw_match)
         if 9 <= len(digits) <= 11:
             candidates.append(digits)
