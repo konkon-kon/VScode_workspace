@@ -58,13 +58,13 @@ During human review (before clicking "Human Approved"):
 - **Swappable Master Files:** Stay in `200 Antigravity Files/211_D/` (`COA_Codes_FULL.txt`, `COA_Codes_CONCISE.txt`, `StoreName_Code_Alias.txt`) and are referenced via relative `.env` paths (`../COA_Codes_FULL.txt`, `../StoreName_Code_Alias.txt`).
 - **Samples & DDR Snapshots:** `200 Antigravity Files/211_D/samples/` holds CSV import samples, screenshots, and FileMaker DDR XML files (`D_20261205レシート_OCR_fmp12.xml`, `Summary.xml`). (Old `Receipt_OCR_FileMakerUI/` folder is retired.)
 - **Legacy Reference Archives:** Stay untouched in `200 Antigravity Files/211_D/Archive/` (including `Archive/D_FileMaker_receipt_OCR/`).
-- **Docs & Vault:** `GEMINI.md` at workspace root, `200 Antigravity Files/211_D/docs/architecture.md`, and flat `Obsidian Notes AI Agent project/` (Project D notes prefixed `211_D   `, reference notes `211_Dz   `; entry point `211_D   00___PYTHON_OCR_PROJECT_D.md`, ADRs named `211_D   ADR-NNN-*.md`).
+- **Docs & Vault:** `GEMINI.md` at workspace root, `200 Antigravity Files/211_D/docs/architecture.md`, and flat `Obsidian Notes AI Agent project/` (Project D notes prefixed `211_D   `, reference notes `211_Dz   `; entry point `211_D   000_PYTHON_OCR_PROJECT_D.md`, ADRs named `211_D   ADR-NNN-*.md`).
 
 ## 7. Human-AI Documentation & Obsidian Synology Drive Junction
 - **Workspace Junction Path:** `C:\Users\eenoh\Documents\VScode_workapace\Obsidian Notes AI Agent project`
 - **Real Synology Drive Target:** `C:\Users\eenoh\SynologyDrive\009Folders\03_txt_NMB\Obsidian\Obsidian Notes AI Agent project`
 - **Tracked Files inside Junction (flat, no `decisions/` subfolder):**
-  - `211_D   00___PYTHON_OCR_PROJECT_D.md` — AI & Human onboarding hub.
+  - `211_D   000_PYTHON_OCR_PROJECT_D.md` — AI & Human onboarding hub.
   - `211_D   Active_Tasks.md` — Open tasks/bugs using Obsidian folded callouts (`[!todo]+ [ ]` / `[!bug]+ [ ]` when open, `[!done]- [x]` when closed), always stamped with author and date.
   - `211_D   ADR-NNN-short-title.md` — 1-page Architecture Decision Records (Context, Decision, Rejected Options, Consequences).
   - `211_D   CHANGELOG.md` — Chronological Added / Changed / Fixed log for cross-AI portability.

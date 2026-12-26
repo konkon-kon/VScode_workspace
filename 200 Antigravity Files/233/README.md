@@ -29,7 +29,7 @@ Local offline-first browser app for visually managing schedules, contract terms,
 - **Settings (`⚙ Settings`):** Extend Annual Doc Plot Years beyond 2030, manage **Holidays & Birthdays**, **Backup / Restore `.json`** (automatically saves a safety snapshot before restoring), and configure the portable read-only **Obsidian Vault** path.
 
 ## Obsidian Docs (Source of Truth)
-- Start Here & Roadmap: `Obsidian Notes AI Agent project/233   00___VISUAL_EVENT_MANAGER.md`
+- Start Here & Roadmap: `Obsidian Notes AI Agent project/233   000_VISUAL_EVENT_MANAGER.md`
 - Design & Feature Requests: `Obsidian Notes AI Agent project/233   Design and Feature Requests.md`
 
 ## Folder Structure (Feature-First, Human-First)
