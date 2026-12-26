@@ -10,7 +10,7 @@ This workspace hosts multiple numbered projects sharing one live Obsidian vault.
 | **`231`** | `200 Antigravity Files/231/` | `231   000_RAG_SYSTEM_OBSIDIAN.md`, `231   Design and Feature Requests.md` (`231_z   *` = reference) | Local 16GB-VRAM Accounting RAG (Obsidian + Paperless-ngx) |
 | **`233`** | `200 Antigravity Files/233/` | `233   000_VISUAL_EVENT_MANAGER.md`, `233   Design and Feature Requests.md` (`233_z   *` = reference) | Visual Schedule & Recurring Event Manager (Browser App + Future Paperless-ngx Sync) |
 | **`234`** | `200 Antigravity Files/234/` | `234   000_LAND_CROP_PLANNER.md`, `234   Design and Feature Requests.md` (`234_z   *` = reference) | Agricultural Land Use & Crop Planner (Crop Rotation, Field Work Log & Plan-vs-Actual Timeline) |
-| **`285`** | `200 Antigravity Files/285/` | `285   000_STUDY_HUB.md` (`285   01`–`07`) | Visual Study & Learning Materials + Anki |
+| **`285`** | `200 Antigravity Files/285/` | `285   000_STUDY_HUB.md` (`285   01`–`08`) | Visual Study & Learning Materials + Anki |
 | **`100`** | `100 VScode Files/` | Linked from `285   05_Python_Basics.md` | Personal VS Code / Python practice scripts |
 
 *(Leave the root folder spelling `VScode_workapace` and root scratch files like `タイトルなし.txt` untouched.)*
@@ -56,6 +56,8 @@ All projects are maintained by a non-programmer. Prioritize human readability an
 - **Colocated tests:** Put `test_<feature>.py` inside each feature folder with descriptive test names.
 - **Actionable errors:** State **what failed**, **why**, and **which file/input caused it**.
 - **Japanese OCR Lookalike Guardrail:** For any OCR/Japanese master list, run a deterministic Unicode check for visually confusable kanji/katakana (`一`/`ー`, `二`/`ニ`, `八`/`ハ`, `力`/`カ`, `口`/`ロ`, `工`/`エ`, `夕`/`タ`, `卜`/`ト`) and half-width katakana so canonical keys stay clean while OCR misreads live only in aliases (see `888_z   Japanese_OCR_Cautions.md`).
+- **External Live Data Wiring (`APP_DATA_DIR` / `--data-dir`):** Every local app defaults dev dummy data to `./data/` inside `VScode_workapace` and supports `--data-dir` / `APP_DATA_DIR` (env or Git-ignored `.env`) so real personal/client databases stay outside `VScode_workapace`.
+- **Build Diary Logging:** After shipping any code change, wiring update, or architecture milestone, add a dated newest-at-top entry to that project's Build Diary (`211_D   Build_Log.md` / `211_D   CHANGELOG.md`, `231   Build_Log.md`, `233   Build_Log.md`, or `234   Build_Log.md`).
 
 ## 4. Project `211_D` Non-Negotiable Constraints (Applies When Working on `211_D`)
 - **FileMaker Pro 17 Runtime Compatibility (Version 3):**
